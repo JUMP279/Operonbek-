@@ -2,6 +2,7 @@ import { isUz } from '../context/LanguageContext';
 import React from 'react';
 import { PauseCircle, CreditCard, LifeBuoy, LogOut } from 'lucide-react';
 import type { PlanUsage } from '../lib/api';
+import { isAndroidApp } from '../lib/platform';
 
 /**
  * Tarif muddati tugagan (2026-11-22, user qarori): FindLead BUTUNLAY to'xtaydi — video, post, analitika,
@@ -22,6 +23,8 @@ export function ExpiredScreen({ usage, lang, onChoosePlan, onSupport, onLogout }
     ? purge.toLocaleDateString(isUz() ? 'uz-UZ' : ru ? 'ru-RU' : 'kk-KZ', { day: 'numeric', month: 'long' })
     : null;
   const wasTrial = usage.plan === 'trial';
+  // Google Play to'lov qoidasi (2026-11-29): Android ilovada tashqi to'lovga chaqiruv ("tarif tanlang") bo'lmasin.
+  const app = isAndroidApp();
 
   return (
     <div className="flex-1 overflow-y-auto px-4 pb-6 no-scrollbar">
@@ -39,8 +42,8 @@ export function ExpiredScreen({ usage, lang, onChoosePlan, onSupport, onLogout }
         {usage.no_trial ? (
           <p className="mt-2 text-[13px] text-slate-600 leading-snug">
             {usage.trial_used_by
-              ? (isUz() ? `Bepul 14 kun har bir tadbirkorga bir marta beriladi — bu qurilma yoki email'da u avval «${usage.trial_used_by}» do'koni orqali olingan. Ishni boshlash uchun tarifni tanlang: akkauntingiz va sozlamalaringiz saqlanadi, hech narsa o'chirilmaydi.` : ru ? `Бесплатные 14 дней даются один раз на предпринимателя — на этом устройстве или email их уже получил магазин «${usage.trial_used_by}». Чтобы начать работу, выберите тариф: аккаунт и настройки сохранены, ничего не удаляется.` : `Тегін 14 күн әр кәсіпкерге бір рет беріледі — бұл құрылғыда немесе email-да оны бұрын «${usage.trial_used_by}» дүкені алған. Жұмысты бастау үшін тариф таңдаңыз: аккаунт пен баптаулар сақталады, ештеңе өшірілмейді.`)
-              : (isUz() ? "Bepul 14 kun har bir tadbirkorga bir marta beriladi — bu email yoki qurilmada u avval ishlatilgan. Ishni boshlash uchun tarifni tanlang: akkauntingiz va sozlamalaringiz saqlanadi, hech narsa o'chirilmaydi." : ru ? 'Бесплатные 14 дней даются один раз на предпринимателя — на этом email или устройстве они уже использовались. Чтобы начать работу, выберите тариф: аккаунт и настройки сохранены, ничего не удаляется.' : 'Тегін 14 күн әр кәсіпкерге бір рет беріледі — бұл email немесе құрылғыда ол бұрын қолданылған. Жұмысты бастау үшін тариф таңдаңыз: аккаунт пен баптаулар сақталады, ештеңе өшірілмейді.')}
+              ? (isUz() ? `Bepul 14 kun har bir tadbirkorga bir marta beriladi — bu qurilma yoki email'da u avval «${usage.trial_used_by}» do'koni orqali olingan. ${app ? 'Akkauntingiz' : 'Ishni boshlash uchun tarifni tanlang: akkauntingiz'} va sozlamalaringiz saqlanadi, hech narsa o'chirilmaydi.` : ru ? `Бесплатные 14 дней даются один раз на предпринимателя — на этом устройстве или email их уже получил магазин «${usage.trial_used_by}». ${app ? 'Аккаунт' : 'Чтобы начать работу, выберите тариф: аккаунт'} и настройки сохранены, ничего не удаляется.` : `Тегін 14 күн әр кәсіпкерге бір рет беріледі — бұл құрылғыда немесе email-да оны бұрын «${usage.trial_used_by}» дүкені алған. ${app ? 'Аккаунт' : 'Жұмысты бастау үшін тариф таңдаңыз: аккаунт'} пен баптаулар сақталады, ештеңе өшірілмейді.`)
+              : (isUz() ? `Bepul 14 kun har bir tadbirkorga bir marta beriladi — bu email yoki qurilmada u avval ishlatilgan. ${app ? '' : 'Ishni boshlash uchun tarifni tanlang: '}akkauntingiz va sozlamalaringiz saqlanadi, hech narsa o'chirilmaydi.` : ru ? `Бесплатные 14 дней даются один раз на предпринимателя — на этом email или устройстве они уже использовались. ${app ? '' : 'Чтобы начать работу, выберите тариф: '}аккаунт и настройки сохранены, ничего не удаляется.` : `Тегін 14 күн әр кәсіпкерге бір рет беріледі — бұл email немесе құрылғыда ол бұрын қолданылған. ${app ? '' : 'Жұмысты бастау үшін тариф таңдаңыз: '}аккаунт пен баптаулар сақталады, ештеңе өшірілмейді.`)}
           </p>
         ) : (<>
         <p className="mt-2 text-[13px] text-slate-600 leading-snug">
@@ -57,7 +60,11 @@ export function ExpiredScreen({ usage, lang, onChoosePlan, onSupport, onLogout }
             {purgeStr ? ((isUz() ? ` — gacha ${purgeStr}` : ru ? ` — до ${purgeStr}` : ` — ${purgeStr} дейін`)) : ''}
           </div>
           <p className="mt-1 text-[12px] text-rose-700/90 leading-snug">
-            {(isUz() ? "7 kun ichida tarifni tanlang — mahsulotlar, mijozlar, dialoglar, videolar va sozlamalar saqlanadi. Agar tanlamasangiz, biznes ma'lumotlaringiz butunlay o'chirib yuboriladi." : ru
+            {app
+              ? (isUz() ? "Mahsulotlar, mijozlar, dialoglar, videolar va sozlamalar shu sanagacha saqlanadi, keyin biznes ma'lumotlari o'chiriladi." : ru
+                ? 'Товары, клиенты, диалоги, видео и настройки хранятся до этой даты, затем данные бизнеса удаляются.'
+                : 'Тауарлар, клиенттер, диалогтар, видео мен баптаулар осы күнге дейін сақталады, кейін бизнес деректері өшіріледі.')
+              : (isUz() ? "7 kun ichida tarifni tanlang — mahsulotlar, mijozlar, dialoglar, videolar va sozlamalar saqlanadi. Agar tanlamasangiz, biznes ma'lumotlaringiz butunlay o'chirib yuboriladi." : ru
               ? 'Выберите тариф в течение 7 дней — товары, клиенты, диалоги, видео и настройки сохранятся. Если не выбрать, все данные бизнеса будут удалены безвозвратно.'
               : '7 күн ішінде тариф таңдаңыз — тауарлар, клиенттер, диалогтар, видео мен баптаулар сақталады. Таңдамасаңыз, бизнестің барлық деректері біржола өшіріледі.')}
           </p>
@@ -68,7 +75,9 @@ export function ExpiredScreen({ usage, lang, onChoosePlan, onSupport, onLogout }
           onClick={onChoosePlan}
           className="mt-4 w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-[14px] font-bold flex items-center justify-center gap-2 transition-all"
         >
-          <CreditCard className="w-4 h-4" /> {(isUz() ? "Tarifni tanlang" : ru ? 'Выбрать тариф' : 'Тариф таңдау')}
+          <CreditCard className="w-4 h-4" /> {app
+            ? (isUz() ? "Tarif holati" : ru ? 'Статус тарифа' : 'Тариф күйі')
+            : (isUz() ? "Tarifni tanlang" : ru ? 'Выбрать тариф' : 'Тариф таңдау')}
         </button>
         <div className="mt-2 grid grid-cols-2 gap-2">
           <button onClick={onSupport}

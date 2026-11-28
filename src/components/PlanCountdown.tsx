@@ -2,6 +2,7 @@ import { isUz } from '../context/LanguageContext';
 import React, { useEffect, useState } from 'react';
 import { Clock, ChevronRight } from 'lucide-react';
 import type { PlanUsage } from '../lib/api';
+import { isAndroidApp } from '../lib/platform';
 
 /**
  * Tarif/sinov tugashiga qancha qolgani — bosh sahifada DOIM ko'rinadi (2026-11-22, user talabi).
@@ -53,7 +54,9 @@ export function PlanCountdown({ usage, lang, onOpen }: { usage: PlanUsage; lang:
         </div>
         {trial && urgent && (
           <div className="text-[10.5px] text-rose-600 mt-0.5 leading-snug">
-            {(isUz() ? "Keyin FindLead to'xtaydi — oldindan tarif tanlang." : ru ? 'Потом FindLead остановится — выберите тариф заранее.' : 'Кейін FindLead тоқтайды — тарифті алдын ала таңдаңыз.')}
+            {isAndroidApp()  /* Google Play to'lov qoidasi: ilovada tashqi to'lovga chaqiruv yo'q */
+              ? (isUz() ? "Shu sanadan keyin FindLead to'xtaydi." : ru ? 'После этой даты FindLead остановится.' : 'Осы күннен кейін FindLead тоқтайды.')
+              : (isUz() ? "Keyin FindLead to'xtaydi — oldindan tarif tanlang." : ru ? 'Потом FindLead остановится — выберите тариф заранее.' : 'Кейін FindLead тоқтайды — тарифті алдын ала таңдаңыз.')}
           </div>
         )}
       </div>

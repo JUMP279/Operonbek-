@@ -1,3 +1,4 @@
+import { isAndroidApp } from '../lib/platform';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle, ArrowLeft, CheckCircle2, ChevronDown, Circle, ExternalLink, HeartPulse, Instagram, Lightbulb,
@@ -340,9 +341,9 @@ export const BusinessAnalyzeView: React.FC<{ onBack: () => void; storeContext?: 
         <div className="p-4">
           <div className="bg-white border border-slate-200 rounded-2xl p-5 text-center space-y-2">
             <p className="text-[14px] font-black">{(lang === 'uz' ? "Biznes tahlili — Growth va Business tariflarida" : lang === 'kk' ? 'Бизнес талдауы — Growth және Business тарифтерінде' : 'Анализ бизнеса — в тарифах Growth и Business')}</p>
-            <p className="text-[12px] text-slate-600 leading-snug">{(lang === 'uz' ? "FindLead Kaspi, WB, Instagram va Telegramdagi raqobatchilarni kuzatib boradi va biznes holatini baholaydi. «Tarif» bo'limida ulang." : lang === 'kk'
-              ? 'FindLead Kaspi, WB, Instagram және Telegram-дағы бәсекелестерді бақылап, бизнесіңіздің жағдайын бағалайды. «Тариф» бөлімінен қосыңыз.'
-              : 'FindLead будет следить за конкурентами на Kaspi, WB, в Instagram и Telegram и оценивать состояние бизнеса. Подключите в разделе «Тариф».')}</p>
+            <p className="text-[12px] text-slate-600 leading-snug">{(lang === 'uz' ? "FindLead Kaspi, WB, Instagram va Telegramdagi raqobatchilarni kuzatib boradi va biznes holatini baholaydi." + (isAndroidApp() ? '' : " «Tarif» bo'limida ulang.") : lang === 'kk'
+              ? 'FindLead Kaspi, WB, Instagram және Telegram-дағы бәсекелестерді бақылап, бизнесіңіздің жағдайын бағалайды.' + (isAndroidApp() ? '' : ' «Тариф» бөлімінен қосыңыз.')
+              : 'FindLead будет следить за конкурентами на Kaspi, WB, в Instagram и Telegram и оценивать состояние бизнеса.' + (isAndroidApp() ? '' : ' Подключите в разделе «Тариф».'))}</p>
           </div>
         </div>
       </div>
