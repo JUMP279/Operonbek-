@@ -865,6 +865,12 @@ export const api = {
     request<IdealCustomerState>(`/memory/${encodeURIComponent(businessId)}/ideal-customer/notes/${index}`, {
       method: 'DELETE',
     }),
+  // Kirish seriyasi va bonus barabani (2026-11-29): 30 kun ketma-ket kirsa — keyingi obunaga 5–50% keshbek
+  rewardsCheckin: () => request<StreakState>('/rewards/checkin', { method: 'POST' }),
+  rewardsSpin: () => request<StreakState & { pct: number; index: number }>('/rewards/spin', { method: 'POST' }),
+  // O'z analitikamiz: ekran vaqti va hodisalar (faqat nomlar) — admin hisobotlari uchun
+  usageTrack: (data: { platform: 'site' | 'app'; session_start: boolean; items: UsageItem[] }) =>
+    request<{ ok: boolean }>('/usage/track', { method: 'POST', body: JSON.stringify(data) }),
   // Izoh qoldirganga Direct'da birinchi xabardagi taklif (matnni tadbirkor yozadi)
   commentOffer: (businessId: string) =>
     request<CommentOffer>(`/memory/${encodeURIComponent(businessId)}/comment-offer`),
@@ -983,6 +989,22 @@ export interface CommentOffer {
   enabled: boolean;
   text: string;
 }
+
+export interface StreakState {
+  streak: number;
+  goal: number;
+  best: number;
+  days_total: number;
+  last_day: string | null;
+  spin_ready: boolean;
+  wheel: number[];
+  pending: { pct: number; won_at: string } | null;
+  rewards: { pct: number; won_at: string; status: string; applied_at?: string }[];
+}
+
+export type UsageItem =
+  | { type: 'screen'; name: string; sec: number; view?: boolean }
+  | { type: 'event'; name: string };
 
 export interface LegalDoc {
   id: string;

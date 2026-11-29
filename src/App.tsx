@@ -68,6 +68,8 @@ import {
 import { rangeLabel } from './components/DateRangeModal';
 import { CustomerSegment, ActiveTab, UserProfile } from './types';
 import { formatMoney, setBizCurrency } from './lib/format';
+import { StreakWheel } from './components/StreakWheel';
+import { startAnalytics, trackScreen } from './lib/analytics';
 
 // Kirmagan holat uchun bo'sh profil (AuthFlow yopilmaguncha dashboard ko'rinmaydi).
 const GUEST_PROFILE: UserProfile = {
@@ -143,6 +145,8 @@ function DashboardApp() {
   const [activeToolDemo, setActiveToolDemo] = useState<string | null>(null);
   // Single Phone In-Screen Tool View
   const [activePhoneTool, setActivePhoneTool] = useState<string | null>(null);
+  // Analitika (2026-11-29): qaysi ekranda qancha vaqt — admin hisobotlari (src/lib/analytics.ts)
+  useEffect(() => { trackScreen(activePhoneTool || activeTab); }, [activeTab, activePhoneTool]);
 
   // Modal Visibility States
   const [isExportOpen, setIsExportOpen] = useState(false);
@@ -158,6 +162,7 @@ function DashboardApp() {
   // Kirish / Ro'yxatdan o'tish / Onboarding oqimi.
   // session: 'checking' (token tekshirilmoqda) | 'reconnect' (vaqtinchalik uzilish — token saqlanadi) | 'anon' | 'ready'.
   const [session, setSession] = useState<'checking' | 'reconnect' | 'anon' | 'ready'>(tokens.access ? 'checking' : 'anon');
+  useEffect(() => { if (session === 'ready') startAnalytics('app'); }, [session]);
   // 2026-11-21: vaqtinchalik tarmoq/server uzilishi foydalanuvchini tizimdan CHIQARMASIN (MVP). Qayta urinishni
   // shu hisoblagich qayta ishga tushiradi (avto + qo'lda «Повторить»).
   const [bootAttempt, setBootAttempt] = useState(0);
@@ -450,6 +455,9 @@ function DashboardApp() {
                   <span>{t.export}</span>
                 </button>
               </div>
+
+              {/* Kirish seriyasi + bonus baraban (2026-11-29) */}
+              {session === 'ready' && <StreakWheel lang={language as 'uz' | 'ru' | 'kk'} compact />}
 
               {/* Date picker & Add Widget */}
               <div className="flex items-center gap-2">
