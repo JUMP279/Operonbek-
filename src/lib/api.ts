@@ -852,6 +852,27 @@ export const api = {
       method: 'DELETE',
     }),
 
+  // Ideal mijoz (2026-11-29): FindLead AVVAL kim sotib olishini aniqlaydi — post/video shu odam uchun yoziladi.
+  idealCustomer: (businessId: string) =>
+    request<IdealCustomerState>(`/memory/${encodeURIComponent(businessId)}/ideal-customer`),
+  refreshIdealCustomer: (businessId: string) =>
+    request<IdealCustomerState>(`/memory/${encodeURIComponent(businessId)}/ideal-customer/refresh`, { method: 'POST' }),
+  addIdealCustomerNote: (businessId: string, text: string) =>
+    request<IdealCustomerState>(`/memory/${encodeURIComponent(businessId)}/ideal-customer/notes`, {
+      method: 'POST', body: JSON.stringify({ text }),
+    }),
+  deleteIdealCustomerNote: (businessId: string, index: number) =>
+    request<IdealCustomerState>(`/memory/${encodeURIComponent(businessId)}/ideal-customer/notes/${index}`, {
+      method: 'DELETE',
+    }),
+  // Izoh qoldirganga Direct'da birinchi xabardagi taklif (matnni tadbirkor yozadi)
+  commentOffer: (businessId: string) =>
+    request<CommentOffer>(`/memory/${encodeURIComponent(businessId)}/comment-offer`),
+  saveCommentOffer: (businessId: string, data: CommentOffer) =>
+    request<CommentOffer>(`/memory/${encodeURIComponent(businessId)}/comment-offer`, {
+      method: 'PUT', body: JSON.stringify(data),
+    }),
+
   // Yuridik hujjatlar (services/legal.py) va rozilik (POST /auth/consent)
   legalIndex: () => request<{ version: string; docs: string[] }>('/legal'),
   legalDoc: (doc: string, lang: 'uz' | 'kk' | 'ru') => request<LegalDoc>(`/legal/${encodeURIComponent(doc)}?lang=${lang}`),
@@ -928,6 +949,39 @@ export interface BusinessUnderstanding {
   /** empty | updating | ready | error */
   status: string;
   updated_at: string | null;
+}
+
+export interface IdealCustomerPersona {
+  summary: string;
+  buyer_vs_user: string;
+  buyer: { who: string; gender: string; age: string; location: string; income: string; family: string };
+  segments: { name: string; share: string; why: string }[];
+  daily_rhythm: string;
+  active_times: string[];
+  platforms: { name: string; why: string; share: string }[];
+  pains: string[];
+  desires: string[];
+  objections: string[];
+  buying_triggers: string[];
+  marketing_methods: { method: string; why: string; how: string }[];
+  content_angles: string[];
+  tone: string;
+  their_words: string[];
+  confidence: 'low' | 'medium' | 'high';
+  unknown: string;
+}
+
+export interface IdealCustomerState {
+  persona: Partial<IdealCustomerPersona>;
+  notes: { text: string; at: string }[];
+  /** empty | updating | ready | error */
+  status: string;
+  updated_at: string | null;
+}
+
+export interface CommentOffer {
+  enabled: boolean;
+  text: string;
 }
 
 export interface LegalDoc {

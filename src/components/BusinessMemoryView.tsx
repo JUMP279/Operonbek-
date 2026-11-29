@@ -5,6 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { api, BusinessUnderstanding } from '../lib/api';
 import { timeAgo } from '../lib/format';
 import { MemoryInterviewCard } from './MemoryInterviewCard';
+import { IdealCustomerCard } from './IdealCustomerCard';
 
 interface BusinessMemoryViewProps {
   onBack?: () => void;
@@ -142,6 +143,9 @@ export const BusinessMemoryView: React.FC<BusinessMemoryViewProps> = ({ onBack, 
                 </ul>
               )}
             </div>
+
+            {/* Ideal mijoz + izoh yozganlarga taklif (2026-11-29) */}
+            <IdealCustomerCard businessId={businessId} />
 
             {/* Gramir uslubidagi savol-javob — biznes haqida yangilik/ma'lumot kiritish (2026-11-21) */}
             <MemoryInterviewCard businessId={businessId} lang={ru ? 'ru' : 'kk'} onSaved={() => load(true)} />
