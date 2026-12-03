@@ -51,6 +51,8 @@ import { ProductsNudge } from './components/ProductsNudge';
 import { ExpiredScreen } from './components/ExpiredScreen';
 import { PlanCountdown } from './components/PlanCountdown';
 import { InstallApp } from './components/InstallApp';
+import { CookieBanner } from './components/CookieBanner';
+import { isAndroidApp } from './lib/platform';
 import { AvatarQuickMenuModal } from './components/AvatarQuickMenuModal';
 
 // Language Context
@@ -457,7 +459,8 @@ function DashboardApp() {
               </div>
 
               {/* Kirish seriyasi + bonus baraban (2026-11-29) */}
-              {session === 'ready' && <StreakWheel lang={language as 'uz' | 'ru' | 'kk'} compact />}
+              {/* Android ilovada yo'q (2026-12-03): obuna keshbegi — Play to'lov qoidasi (tashqi to'lovga undash) */}
+              {session === 'ready' && !isAndroidApp() && <StreakWheel lang={language as 'uz' | 'ru' | 'kk'} compact />}
 
               {/* Date picker & Add Widget */}
               <div className="flex items-center gap-2">
@@ -484,7 +487,8 @@ function DashboardApp() {
                   onOpen={() => setActivePhoneTool('subscription')} />
               )}
               {/* Telefonga o'rnatish (PWA, 2026-11-22) — sayt bilan bir xil */}
-              <InstallApp lang={language} />
+              {/* Android ilovada ma'nosiz — ilova allaqachon o'rnatilgan (2026-12-03) */}
+              {!isAndroidApp() && <InstallApp lang={language} />}
 
               {dashError && (
                 <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center justify-between gap-2">
@@ -713,6 +717,8 @@ export default function App() {
   return (
     <LanguageProvider>
       <DashboardApp />
+      {/* 2026-12-03: cookie roziligi — siyosat saytda (ilova ichida tashqi brauzerda ochiladi) */}
+      <CookieBanner policyHref="https://qz4mnp.shop/cookies" />
     </LanguageProvider>
   );
 }

@@ -5,6 +5,7 @@
 //    VITE_GA4_ID (Google Analytics 4 / Firebase web — "G-XXXX"), VITE_YM_ID (Yandex Metrika hisoblagich raqami),
 //    VITE_META_PIXEL_ID (Meta Pixel). Bu fayl ilova va saytda BIR XIL.
 import { api, UsageItem } from './api';
+import { analyticsAllowed, onCookieChange } from './cookieConsent';
 
 type Platform = 'site' | 'app';
 
@@ -36,7 +37,12 @@ function addScript(src: string) {
   document.head.appendChild(s);
 }
 
+let thirdPartyLoaded = false;
+
+// 2026-12-03: tashqi SDK'lar FAQAT cookie roziligi ('all') bo'lsa yuklanadi (CookieBanner / lib/cookieConsent).
 function initThirdParty() {
+  if (thirdPartyLoaded || !analyticsAllowed()) return;
+  thirdPartyLoaded = true;
   const w = window as Win;
   try {
     if (GA4 && /^G-[A-Z0-9]+$/.test(GA4)) {
@@ -101,6 +107,7 @@ export function startAnalytics(p: Platform) {
   started = true;
   platform = p;
   initThirdParty();
+  onCookieChange((c) => { if (c === 'all') initThirdParty(); });   // keyinroq rozilik bersa — o'sha zahoti
   if (!sessionSent) {
     sessionSent = true;
     flush(true);

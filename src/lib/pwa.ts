@@ -11,6 +11,13 @@ export function initPwa() {
   if (typeof window === 'undefined') return;
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e as BIPEvent; emit(); });
   window.addEventListener('appinstalled', () => { deferred = null; emit(); });
+  // 2026-12-03: Android ilova (WebView, UA'da "OperonApp") ichida service worker YO'Q — SW orqali ketgan sahifa so'rovi
+  // ilova belgisisiz UA bilan borib, server ilova o'rniga sayt landing'ini qaytarishi mumkin edi. Eski ro'yxatni ham o'chiramiz.
+  const inApp = /OperonApp/.test(navigator.userAgent || '');
+  if (inApp && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations?.().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {});
+    return;
+  }
   if ('serviceWorker' in navigator && location.protocol === 'https:') {   // faqat jonli (https) saytda
     window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => { /* o'rnatish ixtiyoriy */ }); });
   }
