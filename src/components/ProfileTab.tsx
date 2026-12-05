@@ -32,7 +32,6 @@ import { UserAvatarIcon } from './UserAvatar';
 import { useLanguage } from '../context/LanguageContext';
 import { InstagramConnectCard } from './InstagramConnectCard';
 import { TelegramConnectCard } from './TelegramConnectCard';
-import { TelegramBusinessCard } from './TelegramBusinessCard';
 import { LogoCard } from './LogoCard';
 import { ToolDetailView } from './ToolDetailView';
 import { AvatarQuickMenuModal } from './AvatarQuickMenuModal';
@@ -304,6 +303,9 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         </button>
       </div>
 
+      {/* Logotip (2026-12-05): profilga kirganda tepada so'raladi (yo'q bo'lsa); pastdagi eski karta olib tashlandi */}
+      <LogoCard businessId={storeContext?.businessId} />
+
       {/* Hero Profile Card */}
       <div
         onClick={onOpenProfile}
@@ -378,10 +380,6 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       {/* Instagram ulash (real) */}
       <InstagramConnectCard businessId={storeContext?.businessId} />
       <TelegramConnectCard businessId={storeContext?.businessId} />
-      <TelegramBusinessCard businessId={storeContext?.businessId} />
-
-      {/* Logotip — post rasmlarida chiqadi */}
-      <LogoCard businessId={storeContext?.businessId} />
 
       {/* Subscription Plan Active Status Banner (Interactive) */}
       <div

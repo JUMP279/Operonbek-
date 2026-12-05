@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Send, Loader2, CheckCircle2, AlertCircle, Circle, Copy, Link2, MessageSquare, Bot } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { api, TelegramInfo } from '../lib/api';
+import { trackEvent } from '../lib/analytics';
 
 // Telegram ulash (2026-11-10): 1) imzolangan havola bilan botni ochib «Start» → bot egasining chatiga
 // bog'lanadi; 2) botni kanalga ADMIN qilib qo'shish → kanal biznesga avtomatik yoziladi.
@@ -16,6 +17,7 @@ export const TelegramConnectCard: React.FC<{ businessId?: string | null }> = ({ 
   const [confirmOff, setConfirmOff] = useState(false);
   const [busyOff, setBusyOff] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [guide, setGuide] = useState(false);
   const copyLink = async () => {
     if (!info?.customer_link) return;
     try {
@@ -67,6 +69,8 @@ export const TelegramConnectCard: React.FC<{ businessId?: string | null }> = ({ 
   const openBot = async () => {
     if (!businessId) return;
     setError('');
+    setGuide(true);
+    trackEvent('connect_click:telegram');
     const win = window.open('', '_blank');   // popup blokeridan qochish: oyna darhol ochiladi
     try {
       const { deep_link } = await api.telegramLink(businessId);
@@ -132,7 +136,10 @@ export const TelegramConnectCard: React.FC<{ businessId?: string | null }> = ({ 
         )}
       </div>
 
-      {!connected && info !== null && (
+      {!connected && info !== null && !guide && !info.bot_linked && (
+        <button type="button" onClick={() => setGuide(true)} className="mt-2 text-[11px] font-bold text-sky-700">{(isUz() ? "Qanday ulanadi?" : ru ? 'Как подключить?' : 'Қалай қосылады?')}</button>
+      )}
+      {!connected && info !== null && (guide || info.bot_linked) && (
         <div className="mt-3 rounded-xl bg-slate-50 border border-slate-100 p-2.5 text-[11px] leading-snug space-y-1.5">
           <Step done={!!info.bot_linked} n={1}>
             {(isUz() ? <>«Bog'lash» → {bot} ichida <b>Start</b> tugmasini bosing.</> : ru ? <>«Подключить» → в {bot} нажмите <b>Start</b>.</> : <>«Қосу» → {bot} ішінде <b>Start</b> басыңыз.</>)}

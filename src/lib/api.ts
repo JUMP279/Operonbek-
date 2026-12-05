@@ -662,12 +662,6 @@ export const api = {
   profileTips: (businessId: string, lang: 'uz' | 'ru' | 'kk', refresh = false) =>
     request<ProfileTips>(`/growth/${encodeURIComponent(businessId)}/profile-tips?lang=${lang}${refresh ? '&refresh=1' : ''}`),
 
-  // DOCTOR (2026-12-05): tizim o'zini tekshiradi va tuzatadi (backend services/doctor.py) — sayt bilan bir xil
-  doctor: (businessId: string, lang: 'uz' | 'ru' | 'kk') =>
-    request<DoctorReport>(`/doctor/${encodeURIComponent(businessId)}?lang=${lang}`),
-  doctorRun: (businessId: string, lang: 'uz' | 'ru' | 'kk') =>
-    request<DoctorReport>(`/doctor/${encodeURIComponent(businessId)}/run?lang=${lang}`, { method: 'POST' }),
-
   // FindLead o'z videolarida nimani sinayapti (services/format_stats.summary)
   experiments: (businessId: string) =>
     request<Experiments>(`/growth/${encodeURIComponent(businessId)}/experiments`),
@@ -1744,6 +1738,3 @@ export interface ReferralInfo {
   my_referrer_code: string | null; can_apply_code: boolean; payout_pending: boolean;
 }
 
-export type DoctorStatus = 'ok' | 'fixed' | 'warn' | 'fail' | 'skip';
-export interface DoctorCheck { id: string; status: DoctorStatus; code: string; title: string; text: string; action?: string | null; at?: string }
-export interface DoctorReport { at: string | null; overall: 'ok' | 'warn' | 'fail'; checks: DoctorCheck[]; history: DoctorCheck[] }

@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Instagram, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { api } from '../lib/api';
+import { trackEvent } from '../lib/analytics';
 
 // Instagram ulash (Instagram Login): backend imzolangan havola beradi → yangi oynada
 // Instagram kirish → backend tokenni biznesga yozadi → bu karta holatni so'raydi.
@@ -15,6 +16,8 @@ export const InstagramConnectCard: React.FC<{ businessId?: string | null }> = ({
   const [error, setError] = useState('');
   const [confirmOff, setConfirmOff] = useState(false);
   const [busyOff, setBusyOff] = useState(false);
+  // 2026-12-05: yo'riqnoma faqat «Bog'lash» bosilganda (yoki «Qanday?») pastida ochiladi — karta qisqa
+  const [guide, setGuide] = useState(false);
   const pollRef = useRef<number | null>(null);
 
   const stop = () => {
@@ -55,6 +58,8 @@ export const InstagramConnectCard: React.FC<{ businessId?: string | null }> = ({
   const connect = async () => {
     if (!businessId || waiting) return;
     setError('');
+    setGuide(true);
+    trackEvent('connect_click:instagram');   // ulanmasa — qo'llab-quvvatlash o'zi yordam taklif qiladi
     // Oyna DARHOL ochiladi (brauzer popup blokeri await'dan keyingi window.open'ni to'sadi)
     const win = window.open('', '_blank');
     try {
@@ -175,7 +180,10 @@ export const InstagramConnectCard: React.FC<{ businessId?: string | null }> = ({
           )}
         </div>
       )}
-      {!connected && status !== null && (
+      {!connected && status !== null && !guide && (
+        <button type="button" onClick={() => setGuide(true)} className="mt-2 text-[11px] font-bold text-pink-600">{(isUz() ? "Qanday ulanadi?" : ru ? 'Как подключить?' : 'Қалай қосылады?')}</button>
+      )}
+      {!connected && status !== null && guide && (
         <div className="mt-3 rounded-xl bg-slate-50 border border-slate-100 p-2.5 text-[11px] leading-snug text-slate-600 space-y-1">
           <p>{(isUz() ? <><b>Do'koningiz</b> akkauntiga (Biznes yoki Muallif) kiring va «Ruxsat berish» tugmasini bosing.</> : ru ? <>Войдите в аккаунт <b>магазина</b> (Бизнес или Автор) и нажмите «Разрешить».</>
             : <><b>Дүкен</b> аккаунтына (Бизнес не Автор) кіріп, «Рұқсат беру» басыңыз.</>)}</p>

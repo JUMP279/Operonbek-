@@ -5,6 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { api, DashboardData } from '../lib/api';
 import { OrdersTab } from './OrdersTab';
 import { MarketplaceConnectCard } from './MarketplaceConnectCard';
+import { MpOrdersSection } from './MpBlocks';
 
 // Vositalar menyusidagi "Buyurtmalar" — REAL buyurtmalar (avval inglizcha soxta demo edi).
 export const OrdersManagerView: React.FC<{ onBack: () => void; storeContext?: { businessId?: string } }> = ({
@@ -43,6 +44,7 @@ export const OrdersManagerView: React.FC<{ onBack: () => void; storeContext?: { 
       </div>
       <div className="flex-1 overflow-y-auto p-3 sm:p-4 pb-16">
         {businessId && <MarketplaceConnectCard businessId={businessId} onSynced={load} />}
+        <MpOrdersSection businessId={businessId} lang={language} />
         {error && <p className="text-xs text-rose-600 font-semibold">{error}</p>}
         {!dash && !error && <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 text-purple-600 animate-spin" /></div>}
         {dash && businessId && (

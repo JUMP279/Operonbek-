@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { api, Analytics, AnalyticsTopItem } from '../lib/api';
+import { MpProfitSection } from './MpBlocks';
 
 // Analitika — REAL (2026-11-08). Instagram Graph API + Telegram kanal sahifasi + o'z bazamiz.
 // Avval to'qima raqamli doiraviy grafiklar edi.
@@ -194,6 +195,7 @@ export const AnalyticsView: React.FC<{ onBack: () => void; storeContext?: { busi
       </div>
 
       <div className="flex-1 overflow-y-auto p-3 sm:p-4 w-full space-y-3 pb-16">
+        <MpProfitSection businessId={storeContext?.businessId} lang={language} defaultOpen />
         {error && (
           <div className="bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl px-3.5 py-2.5 text-xs font-semibold flex items-center gap-2">
             <AlertCircle className="w-4 h-4" />{error}
