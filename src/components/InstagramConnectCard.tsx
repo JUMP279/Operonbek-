@@ -4,6 +4,7 @@ import { Instagram, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { api } from '../lib/api';
 import { trackEvent } from '../lib/analytics';
+import { requirePlan } from '../lib/planGate';
 
 // Instagram ulash (Instagram Login): backend imzolangan havola beradi → yangi oynada
 // Instagram kirish → backend tokenni biznesga yozadi → bu karta holatni so'raydi.
@@ -57,6 +58,7 @@ export const InstagramConnectCard: React.FC<{ businessId?: string | null }> = ({
 
   const connect = async () => {
     if (!businessId || waiting) return;
+    if (requirePlan('instagram')) return;      // sinov berilmagan akkaunt — tarif oynasi (xato emas)
     setError('');
     setGuide(true);
     trackEvent('connect_click:instagram');   // ulanmasa — qo'llab-quvvatlash o'zi yordam taklif qiladi

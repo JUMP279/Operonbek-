@@ -49,6 +49,7 @@ const OAUTH_RESULT = consumeOAuthReturn();
 import { ToolDemoModal } from './components/ToolDemoModal';
 import { ProductsNudge } from './components/ProductsNudge';
 import { ExpiredScreen } from './components/ExpiredScreen';
+import { PLAN_REQUIRED_EVENT, setNoTrialGate } from './lib/planGate';
 import { PlanCountdown } from './components/PlanCountdown';
 import { InstallApp } from './components/InstallApp';
 import { CookieBanner } from './components/CookieBanner';
@@ -281,8 +282,18 @@ function DashboardApp() {
     api.planUsage(businessId).then((u) => { if (!cancelled) setPlanUsage(u); }).catch(() => {});
     return () => { cancelled = true; };
   }, [session, businessId, activePhoneTool, reloadKey]);
-  const planLocked = planUsage?.state === 'expired'
+  // 2026-12-05: «sinov berilmadi» (boshqa akkaunt/qurilmada olingan) — ilova ODDIY ochiladi; tarif oynasi faqat
+  // Instagram/Telegram ulashga urinilganda (lib/planGate.ts). Muddati tugagan oddiy akkaunt — avvalgidek to'liq qulf.
+  const noTrialGate = planUsage?.state === 'expired' && !!planUsage?.no_trial;
+  const planLocked = planUsage?.state === 'expired' && !noTrialGate
     && activePhoneTool !== 'subscription' && activePhoneTool !== 'support';
+  const [planGateOpen, setPlanGateOpen] = useState(false);
+  useEffect(() => { setNoTrialGate(noTrialGate); }, [noTrialGate]);
+  useEffect(() => {
+    const on = () => setPlanGateOpen(true);
+    window.addEventListener(PLAN_REQUIRED_EVENT, on);
+    return () => window.removeEventListener(PLAN_REQUIRED_EVENT, on);
+  }, []);
 
   // Biror vositadan (mahsulot qo'shish, buyurtmalar...) yoki boshqa tabdan bosh sahifaga QAYTGANDA
   // ma'lumot yangilanadi — aks holda "3 ta mahsulot qo'shing" kartasi mahsulot qo'shilgandan keyin ham
@@ -409,6 +420,23 @@ function DashboardApp() {
         unreadCount={unreadCount}
         userProfile={userProfile}
       />
+
+      {/* Sinov berilmagan akkaunt Instagram/Telegram ulamoqchi — tarif oynasi (yopiladi) */}
+      {planGateOpen && planUsage && (
+        <div className="fixed inset-0 z-[70] bg-slate-900/50 flex items-end sm:items-center justify-center" onClick={() => setPlanGateOpen(false)}>
+          <div className="w-full max-w-md relative" onClick={(e) => e.stopPropagation()}>
+            <button onClick={() => setPlanGateOpen(false)} aria-label="close"
+              className="absolute right-3 top-7 z-10 w-8 h-8 rounded-full bg-slate-100 text-slate-500 text-sm font-bold">✕</button>
+            <ExpiredScreen
+              usage={planUsage}
+              lang={language}
+              onChoosePlan={() => { setPlanGateOpen(false); setActivePhoneTool('subscription'); }}
+              onSupport={() => { setPlanGateOpen(false); setActivePhoneTool('support'); }}
+              onLogout={() => { setPlanGateOpen(false); handleLogout(); }}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Main Content Area: Tool View or Dashboard Tabs */}
       {planLocked && planUsage ? (

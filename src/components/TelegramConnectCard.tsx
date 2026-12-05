@@ -4,6 +4,7 @@ import { Send, Loader2, CheckCircle2, AlertCircle, Circle, Copy, Link2, MessageS
 import { useLanguage } from '../context/LanguageContext';
 import { api, TelegramInfo } from '../lib/api';
 import { trackEvent } from '../lib/analytics';
+import { requirePlan } from '../lib/planGate';
 
 // Telegram ulash (2026-11-10): 1) imzolangan havola bilan botni ochib «Start» → bot egasining chatiga
 // bog'lanadi; 2) botni kanalga ADMIN qilib qo'shish → kanal biznesga avtomatik yoziladi.
@@ -68,6 +69,7 @@ export const TelegramConnectCard: React.FC<{ businessId?: string | null }> = ({ 
 
   const openBot = async () => {
     if (!businessId) return;
+    if (requirePlan('telegram')) return;       // sinov berilmagan akkaunt — tarif oynasi (xato emas)
     setError('');
     setGuide(true);
     trackEvent('connect_click:telegram');
