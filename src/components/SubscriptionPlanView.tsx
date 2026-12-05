@@ -4,6 +4,7 @@ import { ArrowLeft, Check, Crown, Loader2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { api, PlanUsage } from '../lib/api';
 import { ReferralCard } from './ReferralCard';
+import { buyWithPlay, hasPlayBilling, initPlayBilling, loadPlayPrices, PLAN_UPDATED_EVENT } from '../lib/playBilling';
 
 // Tarif — REAL (2026-11-08): joriy tarif va shu oydagi foydalanish backend'dan.
 // Avval o'ylab topilgan imkoniyatlar (bank integratsiyasi, VIP menejer, raqobatchi radari...)
@@ -133,6 +134,44 @@ export const SubscriptionPlanView: React.FC<SubscriptionPlanViewProps> = ({ onBa
   const [usage, setUsage] = useState<PlanUsage | null>(null);
   const [error, setError] = useState('');
   const [sending, setSending] = useState<PlanId | null>(null);
+  // Google Play Billing (2026-12-05): Android ilovada tariflar faqat Play orqali — narx Play'dan (mahalliy valyuta)
+  const play = hasPlayBilling();
+  const [playPrices, setPlayPrices] = useState<Partial<Record<PlanId, string>>>({});
+  const [playMsg, setPlayMsg] = useState('');
+  // Play'da mahsulotlar hali yaratilmagan/yuklanmagan bo'lsa — Android'da tariflar ko'rinmaydi (bo'sh tugma bo'lmasin)
+  const showPlans = !isAndroidApp() || (play && Object.keys(playPrices).length > 0);
+
+  const reloadUsage = () => { if (businessId) api.planUsage(businessId).then(setUsage).catch(() => {}); };
+
+  useEffect(() => {
+    if (!play) return;
+    initPlayBilling();
+    loadPlayPrices().then(setPlayPrices).catch(() => {});
+    const on = () => reloadUsage();
+    window.addEventListener(PLAN_UPDATED_EVENT, on);
+    return () => window.removeEventListener(PLAN_UPDATED_EVENT, on);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [play, businessId]);
+
+  const PM = {
+    uz: { ok: "To'lov qabul qilindi — tarif yoqildi ✅", pending: "To'lov kutilmoqda — Google Play tasdiqlagach tarif o'zi yoqiladi.", error: "To'lov amalga oshmadi. Qaytadan urinib ko'ring.", btn: "Google Play orqali obuna" },
+    ru: { ok: 'Оплата принята — тариф включён ✅', pending: 'Платёж ожидает подтверждения — тариф включится автоматически.', error: 'Оплата не прошла. Попробуйте ещё раз.', btn: 'Подписаться через Google Play' },
+    kk: { ok: 'Төлем қабылданды — тариф қосылды ✅', pending: 'Төлем күтілуде — Google Play растағанда тариф өзі қосылады.', error: 'Төлем өтпеді. Қайталап көріңіз.', btn: 'Google Play арқылы жазылу' },
+  }[lang];
+
+  const buyPlay = async (p: PlanId) => {
+    setSending(p);
+    setError('');
+    setPlayMsg('');
+    try {
+      const r = await buyWithPlay(p);
+      if (r === 'ok') { setPlayMsg(PM.ok); reloadUsage(); }
+      else if (r === 'pending') setPlayMsg(PM.pending);
+      else if (r === 'error') setError(PM.error);
+    } finally {
+      setSending(null);
+    }
+  };
 
   const requestPlan = async (p: PlanId) => {
     setSending(p);
@@ -178,6 +217,7 @@ export const SubscriptionPlanView: React.FC<SubscriptionPlanViewProps> = ({ onBa
 
       <div className="flex-1 overflow-y-auto p-3 sm:p-4 w-full space-y-3 pb-16">
         {error && <p className="text-xs text-rose-600 font-semibold">{error}</p>}
+        {playMsg && <p className="text-xs text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">{playMsg}</p>}
         {!usage && !error && <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 text-purple-600 animate-spin" /></div>}
 
         {expired && (
@@ -251,13 +291,15 @@ export const SubscriptionPlanView: React.FC<SubscriptionPlanViewProps> = ({ onBa
 
         {/* Google Play to'lov qoidasi (2026-11-16): Android ilovada raqamli xizmat tarifi sotilmaydi va tashqi
             to'lovga yo'naltirilmaydi — faqat joriy tarif holati ko'rinadi. Tariflar saytda (brauzerda) ulanadi. */}
-        {!isAndroidApp() && (['starter', 'growth', 'business'] as PlanId[]).map((p) => (
+        {showPlans && (['starter', 'growth', 'business'] as PlanId[]).map((p) => (
           <div key={p} className={`bg-white rounded-2xl p-3.5 space-y-2 border ${currentId === p ? 'border-purple-500' : 'border-slate-200/90'}`}>
             <div className="flex items-center justify-between">
               <p className="text-[14px] font-black">{NAMES[p]}</p>
               {currentId === p && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">{L.active}</span>}
             </div>
-            <p className="text-[20px] font-black">${PRICES[p]} <span className="text-[12px] font-semibold text-slate-500">{L.perMonth}</span></p>
+            {play
+              ? <p className="text-[20px] font-black">{playPrices[p] || '…'} <span className="text-[12px] font-semibold text-slate-500">/ {lang === 'uz' ? 'oy' : lang === 'kk' ? 'ай' : 'мес'}</span></p>
+              : <p className="text-[20px] font-black">${PRICES[p]} <span className="text-[12px] font-semibold text-slate-500">{L.perMonth}</span></p>}
             <ul className="space-y-1">
               {L.features(p).map((f) => (
                 <li key={f} className="text-[12px] text-slate-600 flex gap-1.5"><Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />{f}</li>
@@ -265,12 +307,12 @@ export const SubscriptionPlanView: React.FC<SubscriptionPlanViewProps> = ({ onBa
             </ul>
             {!(currentId === p && !expired) && (
               <button
-                onClick={() => requestPlan(p)}
-                disabled={!!sending || pending === p}
+                onClick={() => (play ? buyPlay(p) : requestPlan(p))}
+                disabled={!!sending || (!play && pending === p) || (play && !playPrices[p])}
                 className={`w-full h-10 rounded-xl text-[13px] font-bold flex items-center justify-center gap-1.5 active:scale-[0.98] transition ${
                   pending === p ? 'bg-amber-100 text-amber-800' : 'bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-60'}`}>
                 {sending === p && <Loader2 className="w-4 h-4 animate-spin" />}
-                {pending === p ? L.pending : L.connect}
+                {play ? PM.btn : pending === p ? L.pending : L.connect}
               </button>
             )}
           </div>

@@ -759,6 +759,13 @@ export const api = {
   planUsage: (businessId: string) => request<PlanUsage>(`/brand/${encodeURIComponent(businessId)}/usage`),
 
   // Tarif so'rovi: tarifni O'ZI yoqmaydi — FindLead to'lovni qabul qilib tasdiqlaydi (services/billing.py)
+  // Google Play Billing (2026-12-05, faqat Android ilova): backend xaridni Play API'da tekshiradi va tarifni yoqadi
+  googlePlayConfig: () =>
+    request<{ enabled: boolean; products: Record<string, string>; account_id: string }>('/billing/google/config'),
+  googlePlayVerify: (product_id: string, purchase_token: string) =>
+    request<{ credited: boolean; plan?: string; until?: string; state?: string }>('/billing/google/verify', {
+      method: 'POST', body: JSON.stringify({ product_id, purchase_token }),
+    }),
   requestPlan: (plan: 'starter' | 'growth' | 'business') =>
     request<{ status: 'pending'; plan: string }>('/auth/plan', { method: 'POST', body: JSON.stringify({ plan }) }),
 

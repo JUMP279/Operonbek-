@@ -3,6 +3,7 @@ import React from 'react';
 import { PauseCircle, CreditCard, LifeBuoy, LogOut } from 'lucide-react';
 import type { PlanUsage } from '../lib/api';
 import { isAndroidApp } from '../lib/platform';
+import { hasPlayBilling } from '../lib/playBilling';
 
 /**
  * Tarif muddati tugagan (2026-11-22, user qarori): FindLead BUTUNLAY to'xtaydi — video, post, analitika,
@@ -24,7 +25,8 @@ export function ExpiredScreen({ usage, lang, onChoosePlan, onSupport, onLogout }
     : null;
   const wasTrial = usage.plan === 'trial';
   // Google Play to'lov qoidasi (2026-11-29): Android ilovada tashqi to'lovga chaqiruv ("tarif tanlang") bo'lmasin.
-  const app = isAndroidApp();
+  // 2026-12-05: Play Billing bor ilovada (2.4+) tarif Google Play orqali olinadi — sayt kabi «tarif tanlang»
+  const app = isAndroidApp() && !hasPlayBilling();
 
   return (
     <div className="flex-1 overflow-y-auto px-4 pb-6 no-scrollbar">
