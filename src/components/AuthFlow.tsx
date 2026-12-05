@@ -8,7 +8,6 @@ import { ConsentChecks, legalVersion } from './LegalConsent';
 import { isValidPhone, nextPhone, PhoneFlag, phonePlaceholder } from '../lib/phone';
 import { applyPendingRef, normalizeRef, pendingRef, refFromLink, setPendingRef } from '../lib/referral';
 import { OperonMark } from './HeaderNav';
-import seoTopics from '../data/seo-topics.json';
 import { isAndroidApp } from '../lib/platform';
 
 // Oqim (2026-11-08):
@@ -121,49 +120,7 @@ const PromoAsk = ({ kk, onBad }: { kk: boolean; onBad: (bad: boolean) => void })
   );
 };
 
-// «Что умеет FindLead» (2026-11-18, sayt Landing.tsx SeoTopics bilan bir xil matn): manba src/data/seo-topics.json —
-// SAYTDAGI operon/src/data/seo-topics.json nusxasi, o'zgarsa ikkalasini yangilang. Kirish ekrani ostida, ochib-yopiladi.
-type TopicItem = { q: string; a: string };
-type TopicLang = { title: string; items: TopicItem[] };
-
-const TopicList = ({ data, lang }: { data: TopicLang; lang: string }) => (
-  <div lang={lang} className="space-y-2">
-    <h2 className="text-[13px] font-extrabold text-slate-900 px-1">{data.title}</h2>
-    {data.items.map((it) => (
-      <details key={it.q} className="group rounded-2xl bg-white/80 border border-slate-200 px-3.5 py-2.5">
-        <summary className="flex items-center justify-between gap-3 cursor-pointer list-none text-[13px] font-semibold text-slate-800">
-          <h3 className="text-[13px] font-semibold">{it.q}</h3>
-          <span className="text-slate-400 transition-transform group-open:rotate-45 text-lg leading-none">+</span>
-        </summary>
-        <p className="mt-1.5 text-[12.5px] leading-relaxed text-slate-600">{it.a}</p>
-      </details>
-    ))}
-  </div>
-);
-
-const AutomationTopics = ({ kk }: { kk: boolean }) => {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="w-full max-w-md mt-4">
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white/70 border border-slate-200 text-[13.5px] font-bold text-slate-800"
-      >
-        {(isUz() ? "FindLead nima qila oladi?" : kk ? 'FindLead не істей алады?' : 'Что умеет FindLead?')}
-        <span className={`text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`}>▾</span>
-      </button>
-      {open && (
-        <div className="mt-3 space-y-5">
-          {/* o'zbekcha qism faqat saytda (user qarori 2026-11-18) — ilova Qozog'iston mijozlari uchun */}
-          <TopicList data={(kk ? seoTopics.kk : seoTopics.ru) as TopicLang} lang={kk ? 'kk' : 'ru'} />
-        </div>
-      )}
-    </div>
-  );
-};
-
+// 2026-12-05: kirish ekrani ostidagi «Что умеет FindLead» ro'yxati olib tashlandi (telefonda sahifa juda uzun edi).
 export type AuthStep =
   | 'welcome'
   | 'login'
@@ -405,8 +362,20 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ initialStep = 'login', onRea
   // Android ilovada Google telefon BRAUZERIDA ochiladi (WebView'da Google bloklaydi). Avval tugma cheksiz
   // aylanib qolardi (2026-11-18) — endi 2.5 s dan keyin tushuntirish va «qayta ochish» chiqadi.
   const [browserOpened, setBrowserOpened] = useState(false);
+  // 2026-12-05: rozilik BITTA belgi, kirish formasining eng pastida — belgilanmasa kirish ham, Google ham ishlamaydi
+  const [consentFlash, setConsentFlash] = useState(false);
+  const needConsent = (): boolean => {
+    if (consentOk) return false;
+    setError((language === 'uz' ? "Davom etish uchun pastdagi rozilik belgisini qo'ying." : language === 'kk'
+      ? 'Жалғастыру үшін төмендегі келісімді белгілеңіз.' : 'Чтобы продолжить, отметьте согласие внизу.'));
+    setConsentFlash(true);
+    setTimeout(() => setConsentFlash(false), 1600);
+    document.getElementById('auth-consent')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return true;
+  };
   const google = async (purpose: 'login' | 'reset') => {
-    if (consentOk && legalVer) pendingConsent.set(legalVer);
+    if (purpose === 'login' && needConsent()) return;
+    if (legalVer) pendingConsent.set(legalVer);
     setBusy(true);
     setError('');
     setBrowserOpened(false);
@@ -422,18 +391,6 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ initialStep = 'login', onRea
       setError(errorText(err, T.errGoogle));
       setBusy(false);
     }
-  };
-
-  // «Зарегистрироваться»: rozilik belgilanmagan bo'lsa — belgilashni so'raymiz, keyin Google
-  const register = () => {
-    if (!consentOk) {
-      setError((language === 'uz' ? "Ro'yxatdan o'tish uchun yuqoridagi rozilik belgilarini belgilang." : language === 'kk'
-        ? 'Тіркелу үшін жоғарыдағы келісімдерді белгілеңіз.'
-        : 'Чтобы зарегистрироваться, отметьте согласия выше.'));
-      document.getElementById('auth-consent')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
-    google('login');
   };
 
   const BrowserNote = browserOpened ? (
@@ -457,10 +414,18 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ initialStep = 'login', onRea
       setError(T.errFill);
       return;
     }
+    if (needConsent()) return;
     setBusy(true);
     try {
       await api.loginBusiness(bizName.trim(), password);
-      const me = await api.me();
+      let me = await api.me();
+      // Kirishda rozilik berildi — ConsentGate ikkinchi marta so'ramasin
+      if (me.consent_required && me.legal_version) {
+        try {
+          await api.acceptConsent(me.legal_version);
+          me = { ...me, consent_required: false };
+        } catch { /* gate o'zi so'raydi */ }
+      }
       setPassword('');
       if (me.business) onReady(me);
       else {
@@ -696,12 +661,16 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ initialStep = 'login', onRea
   let body: React.ReactNode = null;
 
   if (step === 'login') {
+    // 2026-12-05 (tadbirkor talabi): telefonda scroll'siz — logo+nom bir qatorda, biznes nomi + parol,
+    // pastida Google (yangi akkaunt ham shu orqali), eng pastda BITTA rozilik belgisi. Boshqa hech narsa.
     body = (
-      <form onSubmit={handleLogin} className="space-y-4">
-        <div className="flex flex-col items-center text-center gap-2 pt-1 pb-1">
-          <Logo size={52} />
-          <h1 className="text-2xl font-black tracking-tight text-slate-900">FindLead</h1>
-          <p className="text-sm text-slate-500">{T.tagline}</p>
+      <form onSubmit={handleLogin} className="space-y-3">
+        <div className="flex items-center gap-3">
+          <Logo size={40} />
+          <div className="min-w-0">
+            <h1 className="text-xl font-black tracking-tight text-slate-900 leading-tight">FindLead</h1>
+            <p className="text-xs text-slate-500 leading-snug">{T.tagline}</p>
+          </div>
         </div>
         <RefBanner kk={language === 'kk'} />
         {ErrorBox}
@@ -709,41 +678,26 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ initialStep = 'login', onRea
           <span className="text-xs font-semibold text-slate-700">{T.bizName}</span>
           <div className="mt-1">{NameInput}</div>
         </label>
-        <label className="block">
-          <span className="text-xs font-semibold text-slate-700">{T.password}</span>
+        <div>
+          <div className="flex justify-between items-baseline">
+            <span className="text-xs font-semibold text-slate-700">{T.password}</span>
+            <button type="button" onClick={() => go('reset')} className="text-xs font-semibold text-blue-600 hover:underline">
+              {T.forgot}
+            </button>
+          </div>
           <div className="mt-1">
             {PasswordInput({ value: password, onChange: setPassword, placeholder: '••••••••', autoComplete: 'current-password' })}
           </div>
-        </label>
-        <div className="flex justify-end -mt-1">
-          <button type="button" onClick={() => go('reset')} className="text-xs font-semibold text-blue-600 hover:underline">
-            {T.forgot}
-          </button>
         </div>
         <PrimaryBtn label={T.login} />
-        <div className="flex items-center gap-3 py-1">
+        <div className="flex items-center gap-3">
           <div className="h-px flex-1 bg-slate-200" />
           <span className="text-[11px] font-semibold text-slate-400 uppercase">{T.or}</span>
           <div className="h-px flex-1 bg-slate-200" />
         </div>
-        <div id="auth-consent"><ConsentChecks lang={language} onValid={setConsentOk} /></div>
-        <GoogleBtn purpose="login" label={T.google} locked={!consentOk} />
+        <GoogleBtn purpose="login" label={T.google} />
         {BrowserNote}
-        {/* Ro'yxatdan o'tish (2026-11-18, user talabi): pastda aniq tugma. Yangi akkaunt = Google → nom → parol. */}
-        <div className="pt-3 mt-1 border-t border-slate-100 space-y-2">
-          <p className="text-center text-[12.5px] font-semibold text-slate-700">
-            {(language === 'uz' ? "Akkauntingiz yo'qmi?" : language === 'kk' ? 'Аккаунтыңыз жоқ па?' : 'Нет аккаунта?')}
-          </p>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={register}
-            className="w-full py-3 rounded-2xl border-2 border-blue-600 text-blue-700 font-bold text-sm hover:bg-blue-50 active:scale-[0.98] transition-all disabled:opacity-60"
-          >
-            {(language === 'uz' ? "Ro'yxatdan o'tish" : language === 'kk' ? 'Тіркелу' : 'Зарегистрироваться')}
-          </button>
-          <p className="text-center text-[11px] text-slate-500 leading-relaxed px-2">{T.firstTime}</p>
-        </div>
+        <div id="auth-consent"><ConsentChecks lang={language} onValid={setConsentOk} version={legalVer} compact flash={consentFlash} /></div>
       </form>
     );
   } else if (step === 'name') {
@@ -870,8 +824,8 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ initialStep = 'login', onRea
 
   return (
     <div className="fixed inset-0 z-[60] bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 overflow-y-auto">
-      <div className="min-h-full flex flex-col items-center justify-center px-4 py-6">
-        <div className="w-full max-w-md flex items-center justify-between mb-3">
+      <div className="min-h-full flex flex-col items-center justify-start sm:justify-center px-4 pt-3 pb-4 sm:py-6">
+        <div className="w-full max-w-md flex items-center justify-between mb-2">
           {onClose && step !== 'finishing' ? (
             <button onClick={onClose} className="text-xs font-semibold text-slate-500 hover:text-slate-900">
               ✕
@@ -882,7 +836,6 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ initialStep = 'login', onRea
           {LangToggle}
         </div>
         <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 p-5 sm:p-6">{body}</div>
-        {step === 'login' && <AutomationTopics kk={language === 'kk'} />}
       </div>
     </div>
   );

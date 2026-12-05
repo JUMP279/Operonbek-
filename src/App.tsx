@@ -40,7 +40,8 @@ function retryChunk<T>(f: () => Promise<T>): Promise<T> {
 }
 const AuthFlow = lazy(() => retryChunk(() => import('./components/AuthFlow').then((m) => ({ default: m.AuthFlow }))));
 const ProfileTab = lazy(() => retryChunk(() => import('./components/ProfileTab').then((m) => ({ default: m.ProfileTab }))));
-import { ConsentGate } from './components/LegalConsent';
+import { ConsentGate, rememberedConsent } from './components/LegalConsent';
+import { DoctorCard } from './components/DoctorCard';
 import { api, ApiError, tokens, MeResponse, BusinessProfile, consumeOAuthReturn } from './lib/api';
 import type { PlanUsage } from './lib/api';
 
@@ -196,7 +197,7 @@ function DashboardApp() {
       .then((me) => {
         if (cancelled) return;
         setUserProfile((prev) => profileFromMe(me, prev));
-        setConsentVersion(me.consent_required && me.legal_version ? me.legal_version : null);
+        setConsentVersion(consentNeeded(me));
         if (OAUTH_RESULT === 'reset') {
           // "Parolni unutdingizmi?" — Google tasdig'idan keyin yangi parol
           setSession('anon');
@@ -354,7 +355,7 @@ function DashboardApp() {
   };
 
   const enterDashboard = (me: MeResponse, profile?: BusinessProfile) => {
-    setConsentVersion(me.consent_required && me.legal_version ? me.legal_version : null);
+    setConsentVersion(consentNeeded(me));
     if (me.business) {
       if (me.business.language) setLanguage(me.business.language);
       setBusinessId(me.business.id);
@@ -511,6 +512,8 @@ function DashboardApp() {
                   {(!dash.business.instagram_connected || !dash.business.telegram_connected) && (
                     <ConnectChannelsCard businessId={businessId} lang={language} />
                   )}
+                  {/* DOCTOR (2026-12-05): tizim o'zini tekshiradi/tuzatadi — sayt bilan bir xil */}
+                  {businessId && <DoctorCard businessId={businessId} lang={language} />}
                   {/* Katalog kichik bo'lsa — mahsulot qo'shishga eslatma (AI aniq mahsulotni sotishi uchun) */}
                   <ProductsNudge count={dash.products.length} lang={language}
                     onAdd={() => setActivePhoneTool('add-product')} />
@@ -711,6 +714,19 @@ function DashboardApp() {
       />
     </div>
   );
+}
+
+// 2026-12-05: rozilik KIRISH ekranida (bitta belgi) olinadi. Shu versiyaga belgi qo'yilgan bo'lsa ConsentGate
+// ikkinchi marta so'ramaydi — rozilik fonda yuboriladi (Google orqali kirganda ham). Sayt bilan bir xil.
+function consentNeeded(me: MeResponse): string | null {
+  if (!me.consent_required || !me.legal_version) return null;
+  let given: string | null = null;
+  try { given = sessionStorage.getItem('operon_consent_version'); } catch { /* ignore */ }
+  if (given === me.legal_version || rememberedConsent() === me.legal_version) {
+    api.acceptConsent(me.legal_version).catch(() => { /* keyingi kirishda gate so'raydi */ });
+    return null;
+  }
+  return me.legal_version;
 }
 
 export default function App() {

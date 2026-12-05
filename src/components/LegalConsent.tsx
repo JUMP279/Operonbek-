@@ -33,20 +33,35 @@ const A: React.FC<{ to: string; children: React.ReactNode }> = ({ to, children }
   <a href={link(to)} target="_blank" rel="noreferrer" className="font-semibold text-blue-600 underline" onClick={(e) => e.stopPropagation()}>{children}</a>
 );
 
-export const ConsentChecks: React.FC<{ lang: 'uz' | 'kk' | 'ru'; onValid: (ok: boolean) => void }> = ({ lang, onValid }) => {
-  const [a, setA] = useState(false);
-  const [b, setB] = useState(false);
-  useEffect(() => onValid(a && b), [a, b, onValid]);
+// 2026-12-05 (tadbirkor talabi, sayt bilan bir xil): IKKI belgi o'rniga BITTA. Shu qurilmada belgilangan versiya
+// eslab qolinadi — har kirishda qayta bosish shart emas; kabinetda ConsentGate ikkinchi marta so'ramaydi.
+const OK_KEY = 'fl_consent_ok';
+export const rememberedConsent = (): string | null => {
+  try { return localStorage.getItem(OK_KEY); } catch { return null; }
+};
+const remember = (v: string | null) => {
+  try { if (v) localStorage.setItem(OK_KEY, v); else localStorage.removeItem(OK_KEY); } catch { /* ignore */ }
+};
+
+export const ConsentChecks: React.FC<{ lang: 'uz' | 'kk' | 'ru'; onValid: (ok: boolean) => void; version?: string | null; compact?: boolean; flash?: boolean }> = ({ lang, onValid, version, compact, flash }) => {
+  const [a, setA] = useState(() => !!version && rememberedConsent() === version);
+  useEffect(() => {
+    if (version && rememberedConsent() === version) setA(true);
+  }, [version]);
+  useEffect(() => onValid(a), [a, onValid]);
+  const set = (v: boolean) => {
+    setA(v);
+    if (version) remember(v ? version : null);
+  };
   const ru = lang !== 'kk';
   return (
-    <div className="space-y-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
-      <Box checked={a} onChange={setA}>
-        {(isUz() ? <>Men 18 yoshdaman, qabul qilaman <A to="/terms">Foydalanuvchi shartnomasini (oferta)</A>, <A to="/aup">Foydalanish qoidalarini</A> va <A to="/privacy">Maxfiylik siyosatini</A>.</> : ru ? <>Мне есть 18 лет, я принимаю <A to="/terms">Пользовательское соглашение (оферту)</A>, <A to="/aup">Правила использования</A> и <A to="/privacy">Политику конфиденциальности</A>.</>
-          : <>18 жасқа толдым, <A to="/terms">Пайдаланушы келісімін (офертаны)</A>, <A to="/aup">Пайдалану ережелерін</A> және <A to="/privacy">Құпиялылық саясатын</A> қабылдаймын.</>)}
-      </Box>
-      <Box checked={b} onChange={setB}>
-        {(isUz() ? <>Roziman <A to="/consent">shaxsga doir ma'lumotlarni qayta ishlashga</A>, shu jumladan ularni xorijiy xizmatlarga (AI, hosting) uzatishga.</> : ru ? <>Даю <A to="/consent">согласие на обработку персональных данных</A>, в том числе на их передачу зарубежным сервисам (ИИ, хостинг).</>
-          : <>Дербес деректерімді, оның ішінде шетелдік сервистерге беруге (ЖИ, хостинг) <A to="/consent">өңдеуге келісім</A> беремін.</>)}
+    <div className={`rounded-xl transition-colors ${compact ? 'px-0.5 py-0.5' : 'p-3 bg-slate-50 border border-slate-200'} ${flash ? 'bg-rose-50 ring-2 ring-rose-300 p-2' : ''}`}>
+      <Box checked={a} onChange={set}>
+        {(isUz()
+          ? <>18 yoshdaman va roziman: <A to="/terms">oferta</A>, <A to="/aup">qoidalar</A>, <A to="/privacy">maxfiylik siyosati</A> va <A to="/consent">shaxsiy ma'lumotlarni qayta ishlash</A> (xorijiy AI/hosting xizmatlariga uzatish bilan).</>
+          : ru
+            ? <>Мне есть 18 лет, я принимаю <A to="/terms">оферту</A>, <A to="/aup">правила</A>, <A to="/privacy">политику конфиденциальности</A> и даю <A to="/consent">согласие на обработку персональных данных</A> (в т.ч. передачу зарубежным сервисам ИИ и хостинга).</>
+            : <>18 жасқа толдым, <A to="/terms">офертаны</A>, <A to="/aup">ережелерді</A>, <A to="/privacy">құпиялылық саясатын</A> қабылдаймын және <A to="/consent">дербес деректерді өңдеуге</A> (шетелдік ЖИ/хостингке беруді қоса) келісемін.</>)}
       </Box>
     </div>
   );
@@ -81,7 +96,7 @@ export const ConsentGate: React.FC<{ lang: 'uz' | 'kk' | 'ru'; version: string; 
           {(isUz() ? "Biz hujjatlarni yangiladik: endi ular O'zbekiston qonunchiligiga asoslanadi, Qozog'iston va Rossiya foydalanuvchilarining huquqlari ham hisobga olingan. Davom etish uchun rozilikni tasdiqlang." : ru ? 'Мы обновили документы: теперь они основаны на законодательстве Узбекистана и учитывают права пользователей из Казахстана и России. Чтобы продолжить, подтвердите согласие.'
             : 'Біз құжаттарды жаңарттық: енді олар Өзбекстан заңнамасына негізделген және Қазақстан мен Ресей пайдаланушыларының құқықтарын ескереді. Жалғастыру үшін келісіміңізді растаңыз.')}
         </p>
-        <ConsentChecks lang={lang} onValid={setOk} />
+        <ConsentChecks lang={lang} onValid={setOk} version={version} />
         {err && <p className="text-xs text-rose-600">{err}</p>}
         <button onClick={submit} disabled={!ok || busy} className="w-full py-3 rounded-2xl bg-blue-600 text-white font-bold text-sm disabled:opacity-40">
           {busy ? '…' : (isUz() ? "Qabul qilaman" : ru ? 'Принимаю' : 'Қабылдаймын')}
