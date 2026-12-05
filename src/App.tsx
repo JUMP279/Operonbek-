@@ -6,7 +6,6 @@ import { HeaderNav } from './components/HeaderNav';
 import { BottomNavBar } from './components/BottomNavBar';
 import { MetricCards } from './components/MetricCards';
 import { RevenueCard } from './components/RevenueCard';
-import { ConnectChannelsCard } from './components/ConnectChannelsCard';
 import { CustomerBreakdown } from './components/CustomerBreakdown';
 import { DayActiveChart } from './components/DayActiveChart';
 import { RetentionGauge } from './components/RetentionGauge';
@@ -508,9 +507,14 @@ function DashboardApp() {
 
               {dash && (
                 <div className={`space-y-3.5 transition-opacity ${dashLoading ? 'opacity-60' : ''}`}>
-                  {/* Kanal ulanmagan bo'lsa — ENG YUQORIDA ulash (2026-11-21, ilova+sayt parity) */}
+                  {/* 2026-12-05 (user): Instagram/Telegram ulash kartalari Profilga ko'chirildi — bu yerda faqat havola */}
                   {(!dash.business.instagram_connected || !dash.business.telegram_connected) && (
-                    <ConnectChannelsCard businessId={businessId} lang={language} />
+                    <button onClick={() => setActiveTab('profile')}
+                      className="w-full text-left rounded-2xl bg-sky-50 border border-sky-100 px-3.5 py-3 text-[12px] font-semibold text-sky-800 active:scale-[0.99]">
+                      {language === 'uz' ? "Instagram va Telegramni ulash — Profil bo'limida →"
+                        : language === 'kk' ? 'Instagram мен Telegram-ды қосу — «Профиль» бөлімінде →'
+                        : 'Подключить Instagram и Telegram — в разделе «Профиль» →'}
+                    </button>
                   )}
                   {/* Marketpleys foydasi (2026-12-05: «Маркетплейсы → Прибыль» dan ko'chirildi) */}
                   <MpProfitSection businessId={businessId || undefined} lang={language} />

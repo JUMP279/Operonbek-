@@ -5,6 +5,7 @@ import { isAndroidApp } from './platform';
 
 const ENV_API = (import.meta as any).env?.VITE_API_URL as string | undefined;
 
+import { reportClientError } from './clientErrors';
 export const API_BASE: string =
   ENV_API && ENV_API.trim()
     ? ENV_API.replace(/\/$/, '')
@@ -175,11 +176,12 @@ async function request<T>(path: string, init: RequestInit = {}, retry = true): P
   try {
     res = await once();
   } catch {
-    if (!isRead) throw new ApiError(0, 'network');
+    if (!isRead) { reportClientError('network', path); throw new ApiError(0, 'network'); }
     await new Promise((r) => window.setTimeout(r, 900));
     try {
       res = await once();
     } catch {
+      reportClientError('network', path);
       throw new ApiError(0, 'network');
     }
   }
@@ -189,6 +191,7 @@ async function request<T>(path: string, init: RequestInit = {}, retry = true): P
   }
 
   if (!res.ok) {
+    if (res.status >= 500) reportClientError('api_5xx', path, res.statusText, res.status);
     let detail = '';
     try {
       const body = await res.json();

@@ -824,7 +824,10 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ initialStep = 'login', onRea
 
   return (
     <div className="fixed inset-0 z-[60] bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 overflow-y-auto">
-      <div className="min-h-full flex flex-col items-center justify-start sm:justify-center px-4 pt-3 pb-4 sm:py-6">
+      {/* 2026-12-05 (user): telefonda kartochka ekranning tepasida qisqa bo'lib, pasti bo'sh qolardi va til
+          tugmasi status-bar ostiga kirardi. Endi telefonda karta butun ekranni egallaydi, mazmun o'rtada
+          (scroll'siz), status-bar va pastki chiziq uchun joy qoldiriladi. Kompyuterda — avvalgidek markazda. */}
+      <div className="min-h-full flex flex-col items-center justify-start sm:justify-center px-3 sm:px-4 pt-[calc(env(safe-area-inset-top)+10px)] pb-[max(12px,env(safe-area-inset-bottom))] sm:py-6">
         <div className="w-full max-w-md flex items-center justify-between mb-2">
           {onClose && step !== 'finishing' ? (
             <button onClick={onClose} className="text-xs font-semibold text-slate-500 hover:text-slate-900">
@@ -835,7 +838,7 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ initialStep = 'login', onRea
           )}
           {LangToggle}
         </div>
-        <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 p-5 sm:p-6">{body}</div>
+        <div className="w-full max-w-md flex-1 sm:flex-none flex flex-col justify-center bg-white rounded-3xl shadow-xl border border-slate-100 px-5 py-6 sm:p-6">{body}</div>
       </div>
     </div>
   );
