@@ -117,7 +117,7 @@ export const TelegramConnectCard: React.FC<{ businessId?: string | null }> = ({ 
             {info === null ? '…' : connected ? (
               <>
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span className="text-emerald-700 font-semibold">{info.channel}</span>
+                <span className="text-emerald-700 font-semibold">{info.channel_title || info.channel}</span>
               </>
             ) : info.bot_linked ? (
               (isUz() ? "Bot ulandi — kanalga qo'shish qoldi" : ru ? 'Бот подключён — осталось добавить в канал' : 'Бот қосылды — арнаға қосу қалды')
@@ -141,7 +141,9 @@ export const TelegramConnectCard: React.FC<{ businessId?: string | null }> = ({ 
             )}
           </Step>
           <Step done={false} n={2}>
-            {(isUz() ? <>Kanal → <b>Administratorlar</b> → {bot} ni qo'shing.</> : ru ? <>Канал → <b>Администраторы</b> → добавьте {bot}.</> : <>Арна → <b>Әкімшілер</b> → {bot} қосыңыз.</>)}
+            {(isUz() ? <>Botda pastdagi <b>«📢 Kanalni ulash»</b> tugmasini bosing va kanalni tanlang. Faqat shu yo'l bilan — qo'lda admin qilsangiz tizim tanimasligi mumkin.</>
+              : ru ? <>В боте нажмите <b>«📢 Подключить канал»</b> внизу и выберите канал. Только так — если добавить вручную, система может не распознать канал.</>
+              : <>Ботта төмендегі <b>«📢 Арнаны қосу»</b> батырмасын басып, арнаны таңдаңыз. Тек осылай — қолмен қоссаңыз, жүйе танымауы мүмкін.</>)}
           </Step>
           {waiting && (
             <p className="text-sky-700 font-semibold flex items-center gap-1.5">
