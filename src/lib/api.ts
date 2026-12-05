@@ -1,3 +1,4 @@
+import { onPaymentRequired } from './planGate';
 import { isAndroidApp } from './platform';
 // FindLead backend (FastAPI) bilan aloqa qatlami.
 // Manzil: VITE_API_URL; berilmasa — ilova backend'ning o'zidan (localhost:8000) tarqatilsa
@@ -192,6 +193,7 @@ async function request<T>(path: string, init: RequestInit = {}, retry = true): P
 
   if (!res.ok) {
     if (res.status >= 500) reportClientError('api_5xx', path, res.statusText, res.status);
+    if (res.status === 402) onPaymentRequired(path);
     let detail = '';
     try {
       const body = await res.json();
