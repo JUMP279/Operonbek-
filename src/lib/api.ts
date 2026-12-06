@@ -114,16 +114,36 @@ export async function ensureFreshToken(): Promise<void> {
   if (exp !== null && exp - Date.now() / 1000 < 30 && safeGet(REFRESH_KEY)) await tryRefresh();
 }
 
+// 2026-12-06: VARAQLARARO qulf. Supabase refresh tokeni BIR MARTALIK. Bir nechta FindLead varag'i ochiq bo'lsa
+// (Chrome qayta ochilganda hammasi birdan tiklanadi), ular bir xil tokenni bir vaqtda ishlatar edi → Supabase
+// "qayta ishlatildi" deb BUTUN sessiyani bekor qilardi → /auth/refresh 401 → user tizimdan chiqib ketardi.
+// Endi navigator.locks bilan faqat bitta varaq yangilaydi; qolganlari navbat kelganda token ALLAQACHON
+// yangilanganini ko'rib, yangisini ishlatadi.
 async function doRefresh(): Promise<boolean> {
-  const refresh = safeGet(REFRESH_KEY);
-  if (!refresh) return false;
+  const before = safeGet(REFRESH_KEY);
+  if (!before) return false;
+  const locks = (navigator as Navigator & { locks?: LockManager }).locks;
+  if (!locks?.request) return refreshWith(before);
+  return locks.request('fl-auth-refresh', async () => {
+    const now = safeGet(REFRESH_KEY);
+    if (!now) return false;
+    if (now !== before) return true;          // boshqa varaq yangilab bo'ldi — yangi token localStorage'da
+    return refreshWith(now);
+  });
+}
+
+async function refreshWith(refresh: string): Promise<boolean> {
   try {
     const res = await fetch(`${API_BASE}/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refresh_token: refresh }),
     });
-    if (!res.ok) return false;
+    if (!res.ok) {
+      // Shu orada boshqa varaq (qulfsiz eski brauzer) yangilagan bo'lsa — uning tokeni yaroqli.
+      const cur = safeGet(REFRESH_KEY);
+      return !!cur && cur !== refresh;
+    }
     const data = await res.json();
     if (!data.access_token) return false;
     tokens.set(data.access_token, data.refresh_token);

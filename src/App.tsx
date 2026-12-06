@@ -24,8 +24,27 @@ import { ProfileModal } from './components/ProfileModal';
 import type { AuthStep } from './components/AuthFlow';
 // Kirish oynasi va Profil alohida yuklanadi (2026-11-16): kirgan foydalanuvchi AuthFlow kodini yuklamaydi.
 // Qayta-build'dan keyin eski chunk o'chsa (404) ekran qotmasin — bir marta sahifani yangilaymiz (2026-11-22).
+// 2026-12-06: chunk so'rovi osilib qolsa (ulanish qotgan) — 15 s dan keyin xato deb hisoblab reload (sayt bilan bir xil).
+import { API_BASE } from './lib/api';
+function chunkTimeout<T>(p: Promise<T>, ms = 15000): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const id = window.setTimeout(() => reject(new Error('chunk_timeout')), ms);
+    p.then((v) => { window.clearTimeout(id); resolve(v); }, (e) => { window.clearTimeout(id); reject(e); });
+  });
+}
+let stallSent = false;
+function reportStall(reason: string) {
+  if (stallSent) return;
+  stallSent = true;
+  try {
+    const body = JSON.stringify({ reason: reason.slice(0, 60), path: 'app' + window.location.pathname.slice(0, 70),
+      online: navigator.onLine, ms: Math.round(performance.now()) });
+    navigator.sendBeacon?.(`${API_BASE}/client/stall`, new Blob([body], { type: 'text/plain' }));
+  } catch { /* noop */ }
+}
 function retryChunk<T>(f: () => Promise<T>): Promise<T> {
-  return f().catch((err) => {
+  return chunkTimeout(f()).catch((err) => {
+    reportStall(String((err as Error)?.message || 'chunk_error'));
     try {
       const key = 'fl_chunk_reload_at';
       if (Date.now() - Number(sessionStorage.getItem(key) || 0) > 10000) {
