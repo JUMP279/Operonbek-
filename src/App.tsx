@@ -59,7 +59,6 @@ function retryChunk<T>(f: () => Promise<T>): Promise<T> {
 const AuthFlow = lazy(() => retryChunk(() => import('./components/AuthFlow').then((m) => ({ default: m.AuthFlow }))));
 const ProfileTab = lazy(() => retryChunk(() => import('./components/ProfileTab').then((m) => ({ default: m.ProfileTab }))));
 import { ConsentGate, rememberedConsent } from './components/LegalConsent';
-import { MpProfitSection } from './components/MpBlocks';
 import { api, ApiError, tokens, MeResponse, BusinessProfile, consumeOAuthReturn } from './lib/api';
 import type { PlanUsage } from './lib/api';
 
@@ -563,8 +562,7 @@ function DashboardApp() {
                         : 'Подключить Instagram и Telegram — в разделе «Профиль» →'}
                     </button>
                   )}
-                  {/* Marketpleys foydasi (2026-12-05: «Маркетплейсы → Прибыль» dan ko'chirildi) */}
-                  <MpProfitSection businessId={businessId || undefined} lang={language} />
+                  {/* 2026-12-06 (user): marketpleys foydasi bosh ekrandan olindi — faqat Analitikada */}
                   {/* Katalog kichik bo'lsa — mahsulot qo'shishga eslatma (AI aniq mahsulotni sotishi uchun) */}
                   <ProductsNudge count={dash.products.length} lang={language}
                     onAdd={() => setActivePhoneTool('add-product')} />
