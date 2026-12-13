@@ -497,12 +497,12 @@ function DashboardApp() {
             storeContext={storeContext}
           />
         </div>
-      ) : activeTab === 'video' || activeTab === 'analytics' || activeTab === 'marketplaces' || activeTab === 'products' ? (
-        // Pastki menyu (2026-11-19): Обзор · Аналитика · Маркетплейс · Товары · Профиль (Видео — Профиль ichida)
+      ) : activeTab === 'market' || activeTab === 'video' || activeTab === 'analytics' || activeTab === 'marketplaces' || activeTab === 'products' ? (
+        // Pastki menyu (2026-12-13): Обзор · Конкуренты · Видео · Маркетплейс · Профиль (Товары, Аналитика — Профиль ichida)
         <div className="flex-1 overflow-hidden flex flex-col">
           <ToolDetailView
             key={activeTab}
-            toolId={activeTab === 'video' ? 'video-creator' : activeTab === 'products' ? 'products' : activeTab}
+            toolId={activeTab === 'video' ? 'video-creator' : activeTab === 'market' ? 'business-analyze' : activeTab === 'products' ? 'products' : activeTab}
             onBack={() => setActiveTab('overview')}
             storeContext={storeContext}
           />

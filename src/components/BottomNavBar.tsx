@@ -1,11 +1,12 @@
 import { isUz } from '../context/LanguageContext';
 import React from 'react';
-import { BarChart3, Compass, Package, Store, User } from 'lucide-react';
+import { Clapperboard, Compass, Radar, Store, User } from 'lucide-react';
 import { ActiveTab } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 
-// Pastki menyu (2026-11-19, user so'rovi): Обзор · Аналитика · Маркетплейс · Товары · Профиль.
-// Video yaratish — Профиль ichidagi asboblarda. Saytda telefon menyusi xuddi shunday, oxirgisi «Ещё».
+// Pastki menyu (2026-12-13, asoschi qarori — 4 asosiy yo'nalish): Обзор · Конкуренты (raqobatchilar + biznes tahlili)
+// · Видео (video va post) · Маркетплейс · Профиль. Товары va Аналитика — Профиль ichidagi asboblarda.
+// Saytda telefon menyusi xuddi shunday, oxirgisi «Ещё».
 interface BottomNavBarProps {
   activeTab: ActiveTab;
   onChangeTab: (tab: ActiveTab) => void;
@@ -16,9 +17,9 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({ activeTab, onChangeT
   const ru = language === 'ru';
   const tabs: { id: ActiveTab; label: string; icon: React.ElementType }[] = [
     { id: 'overview', label: t.navOverview || ((isUz() ? "Ko'rib chiqish" : ru ? 'Обзор' : 'Шолу')), icon: Compass },
-    { id: 'analytics', label: (isUz() ? "Analitika" : ru ? 'Аналитика' : 'Аналитика'), icon: BarChart3 },
+    { id: 'market', label: (isUz() ? "Raqobatchilar" : ru ? 'Конкуренты' : 'Бәсекелестер'), icon: Radar },
+    { id: 'video', label: (isUz() ? "Video" : ru ? 'Видео' : 'Видео'), icon: Clapperboard },
     { id: 'marketplaces', label: (isUz() ? "Marketpleys" : ru ? 'Маркетплейс' : 'Маркетплейс'), icon: Store },
-    { id: 'products', label: (isUz() ? "Mahsulotlar" : ru ? 'Товары' : 'Тауарлар'), icon: Package },
     { id: 'profile', label: t.navProfile || ((isUz() ? "Profil" : ru ? 'Профиль' : 'Профиль')), icon: User },
   ];
 
