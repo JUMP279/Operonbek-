@@ -5,16 +5,17 @@ import { useLanguage } from '../context/LanguageContext';
 import { DashboardOrder } from '../lib/api';
 import { formatMoney, timeAgo } from '../lib/format';
 
-type Filter = 'all' | 'inquiry' | 'confirmed' | 'cancelled';
+type Filter = 'all' | 'inquiry' | 'pending' | 'confirmed' | 'cancelled';
 
 interface OrdersTabProps {
   orders: DashboardOrder[];
   currency: string;
   /** Holatni Supabase'da o'zgartiradi (backend PATCH). */
-  onSetStatus: (orderId: string, status: 'inquiry' | 'confirmed' | 'cancelled') => Promise<void>;
+  onSetStatus: (orderId: string, status: 'inquiry' | 'confirmed' | 'delivered' | 'cancelled') => Promise<void>;
 }
 
-const SALE = new Set(['confirmed', 'paid', 'completed', 'delivered', 'done']);
+// 2026-12-13 (audit): SOTUV = to'langan/yakunlangan. `confirmed` — buyurtma tasdiqlandi, to'lov kutilmoqda (daromad emas).
+const SALE = new Set(['paid', 'completed', 'delivered', 'done']);
 
 export const OrdersTab: React.FC<OrdersTabProps> = ({ orders, currency, onSetStatus }) => {
   const { language } = useLanguage();
@@ -24,19 +25,21 @@ export const OrdersTab: React.FC<OrdersTabProps> = ({ orders, currency, onSetSta
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState('');
 
-  const group = (s: string): Filter => (SALE.has(s) ? 'confirmed' : s === 'cancelled' ? 'cancelled' : 'inquiry');
+  const group = (s: string): Filter => (SALE.has(s) ? 'confirmed' : s === 'confirmed' ? 'pending' : s === 'cancelled' ? 'cancelled' : 'inquiry');
   const filtered = orders.filter((o) => filter === 'all' || group(o.status) === filter);
 
-  const LABELS: Record<Filter, string> = (isUz() ? { all: "Barchasi", inquiry: "So'rovlar", confirmed: "Sotuvlar", cancelled: "Bekor qilinganlar" } : ru
-    ? { all: 'Все', inquiry: 'Запросы', confirmed: 'Продажи', cancelled: 'Отменённые' }
-    : { all: 'Барлығы', inquiry: 'Сұраулар', confirmed: 'Сатылымдар', cancelled: 'Бас тартылған' });
+  const LABELS: Record<Filter, string> = (isUz() ? { all: "Barchasi", inquiry: "So'rovlar", pending: "To'lov kutilmoqda", confirmed: "To'langan", cancelled: "Bekor qilinganlar" } : ru
+    ? { all: 'Все', inquiry: 'Запросы', pending: 'Ждут оплаты', confirmed: 'Оплачено', cancelled: 'Отменённые' }
+    : { all: 'Барлығы', inquiry: 'Сұраулар', pending: 'Төлем күтілуде', confirmed: 'Төленген', cancelled: 'Бас тартылған' });
 
   const badge = (s: string) => {
     const g = group(s);
     const cls =
-      g === 'confirmed' ? 'bg-[#34C759] text-white' : g === 'cancelled' ? 'bg-[#C7C7CC] text-white' : 'bg-[#007AFF] text-white';
+      g === 'confirmed' ? 'bg-[#34C759] text-white' : g === 'pending' ? 'bg-amber-500 text-white' : g === 'cancelled' ? 'bg-[#C7C7CC] text-white' : 'bg-[#007AFF] text-white';
     const text =
-      g === 'confirmed' ? ((isUz() ? "Sotildi" : ru ? 'Продано' : 'Сатылды')) : g === 'cancelled' ? ((isUz() ? "Bekor qilingan" : ru ? 'Отменён' : 'Бас тартылды')) : (isUz() ? "So'rov" : ru ? 'Запрос' : 'Сұрау');
+      g === 'confirmed' ? ((isUz() ? "To'landi" : ru ? 'Оплачено' : 'Төленді'))
+        : g === 'pending' ? ((isUz() ? "To'lov kutilmoqda" : ru ? 'Ждёт оплаты' : 'Төлем күтілуде'))
+          : g === 'cancelled' ? ((isUz() ? "Bekor qilingan" : ru ? 'Отменён' : 'Бас тартылды')) : (isUz() ? "So'rov" : ru ? 'Запрос' : 'Сұрау');
     return <span className={`px-3 py-1 rounded-full text-[11px] font-semibold tracking-tight ${cls}`}>{text}</span>;
   };
 
@@ -58,7 +61,7 @@ export const OrdersTab: React.FC<OrdersTabProps> = ({ orders, currency, onSetSta
   };
   const money = (o: DashboardOrder) => formatMoney(o.amount, o.order_currency || currency, language);
 
-  const change = async (id: string, status: 'confirmed' | 'cancelled' | 'inquiry') => {
+  const change = async (id: string, status: 'confirmed' | 'delivered' | 'cancelled' | 'inquiry') => {
     setBusyId(id);
     setError('');
     try {
@@ -149,7 +152,7 @@ export const OrdersTab: React.FC<OrdersTabProps> = ({ orders, currency, onSetSta
               {stage(o) && <p className="text-[11.5px] font-semibold text-amber-700 bg-amber-50 rounded-xl px-2.5 py-1.5">{stage(o)}</p>}
               <div className="flex items-center justify-between">
                 <span className="text-sm font-bold text-slate-900">{o.amount ? money(o) : '—'}</span>
-                {group(o.status) === 'inquiry' && !isMarket(o.source) && (
+                {(group(o.status) === 'inquiry' || group(o.status) === 'pending') && !isMarket(o.source) && (
                   <div className="flex items-center gap-1.5">
                     <button
                       disabled={busyId === o.id}
@@ -158,13 +161,25 @@ export const OrdersTab: React.FC<OrdersTabProps> = ({ orders, currency, onSetSta
                     >
                       <X className="w-3.5 h-3.5" /> {(isUz() ? "Bekor qilish" : ru ? 'Отмена' : 'Бас тарту')}
                     </button>
-                    <button
-                      disabled={busyId === o.id}
-                      onClick={() => change(o.id, 'confirmed')}
-                      className="h-8 px-3 rounded-xl bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1 disabled:opacity-50"
-                    >
-                      <Check className="w-3.5 h-3.5" /> {(isUz() ? "Sotildi" : ru ? 'Продано' : 'Сатылды')}
-                    </button>
+                    {/* 2026-12-13: ikki bosqich — «Tasdiqlash» (to'lov kutilmoqda) → «To'landi» (daromadga kiradi).
+                        Mijoz «to'ladim» degan bo'lsa ham daromad faqat tadbirkor to'lovni tekshirib «To'landi» bosganda. */}
+                    {group(o.status) === 'inquiry' && o.external_status !== 'paid_claimed' ? (
+                      <button
+                        disabled={busyId === o.id}
+                        onClick={() => change(o.id, 'confirmed')}
+                        className="h-8 px-3 rounded-xl bg-slate-900 text-white text-xs font-semibold flex items-center gap-1 disabled:opacity-50"
+                      >
+                        <Check className="w-3.5 h-3.5" /> {(isUz() ? "Tasdiqlash" : ru ? 'Подтвердить' : 'Растау')}
+                      </button>
+                    ) : (
+                      <button
+                        disabled={busyId === o.id}
+                        onClick={() => change(o.id, 'delivered')}
+                        className="h-8 px-3 rounded-xl bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1 disabled:opacity-50"
+                      >
+                        <Check className="w-3.5 h-3.5" /> {(isUz() ? "To'landi" : ru ? 'Оплачено' : 'Төленді')}
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

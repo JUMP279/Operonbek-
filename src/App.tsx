@@ -372,7 +372,7 @@ function DashboardApp() {
     }
   };
 
-  const handleSetOrderStatus = async (orderId: string, status: 'inquiry' | 'confirmed' | 'cancelled') => {
+  const handleSetOrderStatus = async (orderId: string, status: 'inquiry' | 'confirmed' | 'delivered' | 'cancelled') => {
     if (!businessId) return;
     await api.setOrderStatus(businessId, orderId, status);
     setReloadKey((k) => k + 1);
@@ -609,6 +609,8 @@ function DashboardApp() {
                   <RevenueCard
                     dash={dash}
                     currency={currencyCode}
+                    days={days}
+                    onDays={setDays}
                     onOpenDeals={() => setActivePhoneTool('deals')}
                   />
 

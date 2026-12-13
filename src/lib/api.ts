@@ -408,6 +408,9 @@ export interface DashboardData {
     inquiries: number;
     inquiries_change: number | null;
     potential_revenue: number;
+    /** 2026-12-13: tasdiqlangan, to'lovi kutilayotgan buyurtmalar (daromadga kirmaydi) */
+    pending_revenue?: number;
+    pending_orders?: number;
     customers: number;
     customers_change: number | null;
     conversations: number;
@@ -540,7 +543,7 @@ export const api = {
   markNotificationsRead: (businessId: string) =>
     request(`/business/${encodeURIComponent(businessId)}/notifications/read`, { method: 'POST' }),
 
-  setOrderStatus: (businessId: string, orderId: string, status: 'inquiry' | 'confirmed' | 'cancelled') =>
+  setOrderStatus: (businessId: string, orderId: string, status: 'inquiry' | 'confirmed' | 'delivered' | 'cancelled') =>
     request(`/business/${encodeURIComponent(businessId)}/orders/${encodeURIComponent(orderId)}`, {
       method: 'PATCH',
       body: JSON.stringify({ status }),
@@ -1519,6 +1522,8 @@ export interface RevenueStats {
   best_day: { date: string; revenue: number } | null;
   sale_days: number;
   per_day: number;
+  /** 2026-12-13: to'langan daromad kanallar bo'yicha */
+  by_channel?: { channel: string; revenue: number; orders: number }[];
 }
 
 export interface DealRow extends ConversationDeal {
