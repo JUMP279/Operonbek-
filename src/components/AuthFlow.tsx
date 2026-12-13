@@ -739,6 +739,12 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ initialStep = 'login', onRea
         <RefBanner kk={language === 'kk'} />
         {ErrorBox}
         <p className="text-[13px] text-slate-600 leading-snug">{T.signupSub}</p>
+        {/* 2026-12-13 (audit): sinov shartlari va narxlar — sayt /narxlar va Tarif ekrani bilan BIR XIL */}
+        <div className="rounded-2xl bg-slate-50 border border-slate-100 px-3 py-2.5 text-[12px] leading-snug text-slate-700">
+          <b>{language === 'uz' ? '14 kun bepul' : language === 'kk' ? '14 күн тегін' : '14 дней бесплатно'}</b>
+          {language === 'uz' ? ': har kuni 1 video + 1 post, barcha imkoniyatlar (3 ta marketpleys ham), kartasiz.' : language === 'kk' ? ': күн сайын 1 бейне + 1 пост, барлық мүмкіндік (3 маркетплейс та), картасыз.' : ': каждый день 1 видео + 1 пост, все функции (включая 3 маркетплейса), без карты.'}
+          <div className="mt-1 text-slate-500">{language === 'uz' ? 'Keyin: Starter $20 · Growth $49.90 · Business $79.99 / oy + QQS.' : language === 'kk' ? 'Кейін: Starter $20 · Growth $49.90 · Business $79.99 / ай + ҚҚС.' : 'Затем: Starter $20 · Growth $49.90 · Business $79.99 / мес + НДС.'}</div>
+        </div>
         <GoogleBtn purpose="login" label={T.signupGoogle} />
         {BrowserNote}
         <div id="auth-consent"><ConsentChecks lang={language} onValid={setConsentOk} version={legalVer} compact flash={consentFlash} /></div>

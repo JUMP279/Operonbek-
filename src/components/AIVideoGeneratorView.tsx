@@ -878,6 +878,24 @@ export const AIVideoGeneratorView: React.FC<AIVideoGeneratorViewProps> = ({ onBa
                 }} />
             )}
 
+            {/* 2026-12-13 (audit): pauza sababi va keyingi nashr vaqti */}
+            {plan.state && (plan.state.reason || plan.state.next_publish_at) && (() => {
+              const st = plan.state!;
+              const fmt = (iso: string) => new Date(iso).toLocaleString(lang === 'uz' ? 'uz-UZ' : lang === 'kk' ? 'kk-KZ' : 'ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+              const why = st.reason === 'ig_blocked'
+                ? (lang === 'uz' ? `Instagram vaqtincha cheklov qo'ydi — ${st.until ? fmt(st.until) : ''} gacha videolar faqat Telegram'ga chiqadi.` : lang === 'kk' ? `Instagram уақытша шектеу қойды — ${st.until ? fmt(st.until) : ''} дейін бейнелер тек Telegram-ға шығады.` : `Instagram временно ограничил публикации — до ${st.until ? fmt(st.until) : ''} видео выходят только в Telegram.`)
+                : st.reason === 'stopped' ? (lang === 'uz' ? "Video reja to'xtatilgan." : lang === 'kk' ? 'Бейне жоспары тоқтатылған.' : 'Видеоплан остановлен.')
+                : st.reason === 'paused' ? (lang === 'uz' ? "Yangi videolar yaratish to'xtatilgan." : lang === 'kk' ? 'Жаңа бейне жасау тоқтатылған.' : 'Создание новых видео приостановлено.')
+                : st.reason === 'waiting_review' ? (lang === 'uz' ? "Video tasdiqingizni kutmoqda — tasdiqlamaguningizcha keyingisi yaratilmaydi." : lang === 'kk' ? 'Бейне растауыңызды күтуде — растамайынша келесісі жасалмайды.' : 'Видео ждёт вашего подтверждения — пока не подтвердите, следующее не создаётся.')
+                : '';
+              return (
+                <div className={`rounded-2xl px-3 py-2.5 text-[11.5px] font-semibold border ${st.reason ? 'bg-amber-50 border-amber-100 text-amber-800' : 'bg-slate-50 border-slate-100 text-slate-700'}`}>
+                  {why && <p>{why}</p>}
+                  {st.next_publish_at && <p className={why ? 'mt-1 font-normal' : ''}>{(lang === 'uz' ? 'Keyingi nashr: ' : lang === 'kk' ? 'Келесі жариялау: ' : 'Следующая публикация: ') + fmt(st.next_publish_at)}</p>}
+                </div>
+              );
+            })()}
+
             {(plan.upcoming_hidden || 0) > 0 && (
               <div className="bg-purple-50 border border-purple-100 rounded-2xl px-3 py-2.5 text-[11.5px] font-semibold text-purple-800">
                 {(lang === 'uz' ? `Yana ${plan.upcoming_hidden} video allaqachon kalendarda — har biri o'z kunida ochiladi.` : lang === 'ru'

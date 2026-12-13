@@ -1344,6 +1344,8 @@ export interface VideoPlan {
   items: VideoPlanItem[];
   /** 2026-11-19: kelgusi kunlarga tayyorlangan, hali ko'rsatilmaydigan videolar soni */
   upcoming_hidden?: number;
+  /** 2026-12-13: nega to'xtagan va keyingi nashr qachon (routers/video_plan._plan_state) */
+  state?: { reason: 'ig_blocked' | 'stopped' | 'paused' | 'waiting_review' | null; until: string | null; next_publish_at: string | null };
   /** Bepul tarif: yana necha marta «almashtirish» mumkin (2 ta video qolganda 0) */
   swaps_left?: number | null;
 }
