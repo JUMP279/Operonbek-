@@ -125,6 +125,7 @@ export type AuthStep =
   | 'welcome'
   | 'login'
   | 'register'
+  | 'signup'
   | 'name'
   | 'password'
   | 'choose'
@@ -156,6 +157,12 @@ const TEXT = {
     forgot: 'Құпиясөзді ұмыттыңыз ба?',
     or: 'немесе',
     google: 'Google арқылы кіру',
+    noAccount: 'Аккаунтыңыз жоқ па?',
+    signup: 'Тіркелу',
+    haveAccount: 'Аккаунтыңыз бар ма?',
+    signupTitle: 'Тіркелу',
+    signupSub: 'Google аккаунтыңызбен 1 минутта. Содан кейін бизнес атауы мен құпиясөз ойлап табасыз — келесі жолы солармен кіресіз.',
+    signupGoogle: 'Google арқылы тіркелу',
     firstTime: 'Алғаш рет пе? Google арқылы кіріңіз — содан кейін бизнес атауы мен құпиясөз ойлап табасыз.',
     back: 'Артқа',
     next: 'Әрі қарай',
@@ -204,6 +211,12 @@ const TEXT = {
     forgot: "Parolni unutdingizmi?",
     or: "yoki",
     google: "Google orqali kirish",
+    noAccount: "Akkauntingiz yo'qmi?",
+    signup: "Ro'yxatdan o'tish",
+    haveAccount: 'Akkauntingiz bormi?',
+    signupTitle: "Ro'yxatdan o'tish",
+    signupSub: "Google akkauntingiz bilan 1 daqiqada. Keyin biznes nomi va parol o'ylab topasiz — keyingi safar shular bilan kirasiz.",
+    signupGoogle: "Google orqali ro'yxatdan o'tish",
     firstTime: "Birinchi marta kirdingizmi? Google orqali kiring — keyin biznes nomi va parol o'ylab topasiz.",
     back: "Orqaga",
     next: "Davom etish",
@@ -251,6 +264,12 @@ const TEXT = {
     forgot: 'Забыли пароль?',
     or: 'или',
     google: 'Войти через Google',
+    noAccount: 'Нет аккаунта?',
+    signup: 'Зарегистрироваться',
+    haveAccount: 'Уже есть аккаунт?',
+    signupTitle: 'Регистрация',
+    signupSub: 'За 1 минуту через Google-аккаунт. Затем придумаете название бизнеса и пароль — по ним будете входить в следующий раз.',
+    signupGoogle: 'Зарегистрироваться через Google',
     firstTime: 'Впервые здесь? Войдите через Google — затем придумаете название бизнеса и пароль.',
     back: 'Назад',
     next: 'Далее',
@@ -698,7 +717,36 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ initialStep = 'login', onRea
         <GoogleBtn purpose="login" label={T.google} />
         {BrowserNote}
         <div id="auth-consent"><ConsentChecks lang={language} onValid={setConsentOk} version={legalVer} compact flash={consentFlash} /></div>
+        {/* 2026-12-13 (tadbirkor talabi): kirish ostida — alohida ro'yxatdan o'tish ekrani */}
+        <p className="text-center text-[13px] text-slate-500 pt-1">
+          {T.noAccount}{' '}
+          <button type="button" onClick={() => go('signup')} className="font-bold text-blue-600 hover:underline">{T.signup}</button>
+        </p>
       </form>
+    );
+  } else if (step === 'signup') {
+    // 2026-12-13: ro'yxatdan o'tish — Google + rozilik belgisi (kirishdagi bilan bir xil, belgilanmasa Google ishlamaydi).
+    // Keyingi qadamlar avvalgidek: biznes nomi → parol → (qo'shish | yaratish).
+    body = (
+      <div className="space-y-3">
+        <div className="flex items-center gap-3">
+          <Logo size={40} />
+          <div className="min-w-0">
+            <h1 className="text-xl font-black tracking-tight text-slate-900 leading-tight">{T.signupTitle}</h1>
+            <p className="text-xs text-slate-500 leading-snug">{T.tagline}</p>
+          </div>
+        </div>
+        <RefBanner kk={language === 'kk'} />
+        {ErrorBox}
+        <p className="text-[13px] text-slate-600 leading-snug">{T.signupSub}</p>
+        <GoogleBtn purpose="login" label={T.signupGoogle} />
+        {BrowserNote}
+        <div id="auth-consent"><ConsentChecks lang={language} onValid={setConsentOk} version={legalVer} compact flash={consentFlash} /></div>
+        <p className="text-center text-[13px] text-slate-500 pt-1">
+          {T.haveAccount}{' '}
+          <button type="button" onClick={() => go('login')} className="font-bold text-blue-600 hover:underline">{T.login}</button>
+        </p>
+      </div>
     );
   } else if (step === 'name') {
     body = (

@@ -38,19 +38,77 @@ function safeSet(key: string, value: string | null) {
   }
 }
 
+// 2026-12-13 (xavfsizlik auditi F-02): tokenlar ENDI brauzer JS'iga umuman tegmaydi — server ularni HttpOnly
+// cookie'da saqlaydi (fl_at / fl_rt). JS faqat `fl_s` cookie'sini o'qiydi: access muddati (maxfiy emas) —
+// "kirganmi" va "yangilash vaqti keldimi"ni bilish uchun. Eski localStorage tokenlari (eski versiya, Android
+// ilova Google qaytishi) bir marta serverga yuborilib, cookie'ga almashtiriladi va localStorage'dan o'chiriladi.
+const STATE_COOKIE = 'fl_s';
+
+function stateExp(): number | null {
+  try {
+    const m = document.cookie.match(/(?:^|;\s*)fl_s=(\d+)/);
+    return m ? Number(m[1]) : null;
+  } catch {
+    return null;
+  }
+}
+
+let adopting: Promise<boolean> | null = null;
+
+/** Tashqaridan kelgan tokenlarni (URL hash, eski localStorage) HttpOnly cookie'ga o'tkazadi. */
+function adoptSession(access: string | null, refresh: string | null): Promise<boolean> {
+  const p = fetch(`${API_BASE}/auth/session`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', 'X-Auth-Mode': 'cookie' },
+    body: JSON.stringify({ access_token: access, refresh_token: refresh }),
+  })
+    .then((r) => {
+      safeSet(TOKEN_KEY, null);
+      safeSet(REFRESH_KEY, null);
+      return r.ok;
+    })
+    .catch(() => false)          // tarmoq yo'q — localStorage qoladi, keyingi ochilishda qayta urinadi
+    .finally(() => {
+      if (adopting === p) adopting = null;
+    });
+  adopting = p;
+  return p;
+}
+
+if (typeof window !== 'undefined') {
+  const a = safeGet(TOKEN_KEY);
+  const r = safeGet(REFRESH_KEY);
+  if (a || r) void adoptSession(a, r);
+}
+
 export const tokens = {
-  get access() {
-    return safeGet(TOKEN_KEY);
+  /** Token QIYMATI emas — faqat "sessiya bor" belgisi (truthy) yoki null. */
+  get access(): string | null {
+    return adopting || stateExp() !== null ? 'cookie' : null;
   },
-  set(access: string, refresh?: string) {
-    safeSet(TOKEN_KEY, access);
-    if (refresh) safeSet(REFRESH_KEY, refresh);
+  set(access?: string | null, refresh?: string | null) {
+    // Server cookie rejimida tanada token qaytarmaydi — bu faqat URL hash / eski oqimlar uchun
+    if (access || refresh) void adoptSession(access || null, refresh || null);
   },
   clear() {
     safeSet(TOKEN_KEY, null);
     safeSet(REFRESH_KEY, null);
+    try {
+      document.cookie = `${STATE_COOKIE}=; Max-Age=0; Path=/`;
+    } catch {
+      /* ignore */
+    }
+    try {
+      void fetch(`${API_BASE}/auth/clear`, {
+        method: 'POST', keepalive: true, credentials: 'include', headers: { 'X-Auth-Mode': 'cookie' },
+      }).catch(() => undefined);
+    } catch {
+      /* ignore */
+    }
   },
 };
+
 
 /** Google'dan qaytilganda URL hash'idagi tokenlarni oladi va saqlaydi.
  *  Natija: null — OAuth qaytishi emas; aks holda maqsad ('login' | 'reset') yoki 'error'. */
@@ -83,18 +141,6 @@ export class ApiError extends Error {
   }
 }
 
-/** JWT payload'idagi `exp` (soniya). Imzo TEKSHIRILMAYDI — faqat "muddati o'tganmi" taxmini; tekshiruv backend'da. */
-function tokenExp(token: string | null): number | null {
-  if (!token) return null;
-  try {
-    const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    const exp = JSON.parse(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4))).exp;
-    return typeof exp === 'number' ? exp : null;
-  } catch {
-    return null;
-  }
-}
-
 // TEZLIK (2026-11-17, sayt bilan bir xil): bir nechta so'rov bir vaqtda 401 olsa ham /auth/refresh BIR marta chaqiriladi.
 let refreshing: Promise<boolean> | null = null;
 
@@ -107,47 +153,36 @@ function tryRefresh(): Promise<boolean> {
   return refreshing;
 }
 
-/** Access token muddati tugagan (yoki 30 s ichida tugaydigan) bo'lsa — so'rovdan OLDIN yangilaydi
- *  ("401 → refresh → qayta so'rov" zanjiri o'rniga). */
+/** Access token muddati tugagan (yoki 30 s ichida tugaydigan) bo'lsa — so'rovdan OLDIN yangilaydi. */
 export async function ensureFreshToken(): Promise<void> {
-  const exp = tokenExp(tokens.access);
-  if (exp !== null && exp - Date.now() / 1000 < 30 && safeGet(REFRESH_KEY)) await tryRefresh();
+  if (adopting) await adopting;
+  const exp = stateExp();
+  if (exp !== null && exp - Date.now() / 1000 < 30) await tryRefresh();
 }
 
-// 2026-12-06: VARAQLARARO qulf. Supabase refresh tokeni BIR MARTALIK. Bir nechta FindLead varag'i ochiq bo'lsa
-// (Chrome qayta ochilganda hammasi birdan tiklanadi), ular bir xil tokenni bir vaqtda ishlatar edi → Supabase
-// "qayta ishlatildi" deb BUTUN sessiyani bekor qilardi → /auth/refresh 401 → user tizimdan chiqib ketardi.
-// Endi navigator.locks bilan faqat bitta varaq yangilaydi; qolganlari navbat kelganda token ALLAQACHON
-// yangilanganini ko'rib, yangisini ishlatadi.
+// 2026-12-06: VARAQLARARO qulf — Supabase refresh tokeni BIR MARTALIK; bir nechta varaq bir vaqtda yangilasa
+// sessiya bekor bo'lardi. 2026-12-13: refresh token HttpOnly cookie'da — varaqlar `fl_s` muddatini solishtiradi:
+// navbat kelganda boshqa varaq allaqachon yangilagan bo'lsa, qayta yangilamaydi.
 async function doRefresh(): Promise<boolean> {
-  const before = safeGet(REFRESH_KEY);
-  if (!before) return false;
+  const before = stateExp();
   const locks = (navigator as Navigator & { locks?: LockManager }).locks;
-  if (!locks?.request) return refreshWith(before);
+  if (!locks?.request) return refreshNow();
   return locks.request('fl-auth-refresh', async () => {
-    const now = safeGet(REFRESH_KEY);
-    if (!now) return false;
-    if (now !== before) return true;          // boshqa varaq yangilab bo'ldi — yangi token localStorage'da
-    return refreshWith(now);
+    const now = stateExp();
+    if (now !== null && now !== before && now - Date.now() / 1000 > 30) return true;   // boshqa varaq yangiladi
+    return refreshNow();
   });
 }
 
-async function refreshWith(refresh: string): Promise<boolean> {
+async function refreshNow(): Promise<boolean> {
   try {
     const res = await fetch(`${API_BASE}/auth/refresh`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refresh_token: refresh }),
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', 'X-Auth-Mode': 'cookie' },
+      body: '{}',
     });
-    if (!res.ok) {
-      // Shu orada boshqa varaq (qulfsiz eski brauzer) yangilagan bo'lsa — uning tokeni yaroqli.
-      const cur = safeGet(REFRESH_KEY);
-      return !!cur && cur !== refresh;
-    }
-    const data = await res.json();
-    if (!data.access_token) return false;
-    tokens.set(data.access_token, data.refresh_token);
-    return true;
+    return res.ok;
   } catch {
     return false;
   }
@@ -173,7 +208,7 @@ async function request<T>(path: string, init: RequestInit = {}, retry = true): P
   const headers: Record<string, string> = init.body instanceof FormData ? {} : { 'Content-Type': 'application/json' };
   if (retry) await ensureFreshToken();
   const access = tokens.access;
-  if (access) headers.Authorization = `Bearer ${access}`;
+  headers['X-Auth-Mode'] = 'cookie';   // token HttpOnly cookie'da; sarlavha — CSRF himoyasi
   const cid = clientId();
   if (cid) headers['X-Client-Id'] = cid;
 
@@ -187,7 +222,7 @@ async function request<T>(path: string, init: RequestInit = {}, retry = true): P
     const timer = ctrl ? window.setTimeout(() => ctrl.abort(), 20000) : 0;
     try {
       return await fetch(`${API_BASE}${path}`, {
-        ...init, headers: { ...headers, ...(init.headers as any) }, ...(ctrl ? { signal: ctrl.signal } : {}),
+        ...init, credentials: 'include', headers: { ...headers, ...(init.headers as any) }, ...(ctrl ? { signal: ctrl.signal } : {}),
       });
     } finally {
       if (timer) window.clearTimeout(timer);
@@ -852,10 +887,10 @@ export const api = {
 
   deleteProduct: async (productId: string) => {
     // 204 — tana yo'q, shuning uchun request() ning res.json() siz varianti
-    const access = tokens.access;
     const res = await fetch(`${API_BASE}/products/${encodeURIComponent(productId)}`, {
       method: 'DELETE',
-      headers: access ? { Authorization: `Bearer ${access}` } : {},
+      credentials: 'include',
+      headers: { 'X-Auth-Mode': 'cookie' },
     });
     if (!res.ok) throw new ApiError(res.status, '');
   },
@@ -977,18 +1012,14 @@ export const api = {
     request<{ ok: boolean }>(`/growth/${encodeURIComponent(businessId)}/done`, { method: 'POST', body: JSON.stringify({ item, done }) }),
 
   logout() {
-    // 2026-12-13 (xavfsizlik auditi F-25): sessiya SERVERDA ham bekor qilinadi — o'g'irlangan refresh token
-    // chiqishdan keyin ishlamaydi. Javobni kutmaymiz (keepalive: sahifa yopilsa ham so'rov ketadi).
-    const access = tokens.access;
-    if (access) {
-      try {
-        void fetch(`${API_BASE}/auth/logout`, {
-          method: 'POST', keepalive: true,
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${access}` },
-          body: JSON.stringify({ scope: 'local' }),
-        }).catch(() => undefined);
-      } catch { /* tarmoq yo'q — lokal tozalash baribir */ }
-    }
+    // 2026-12-13: sessiya SERVERDA bekor qilinadi va HttpOnly cookie'lar o'chiriladi (keepalive — sahifa yopilsa ham)
+    try {
+      void fetch(`${API_BASE}/auth/logout`, {
+        method: 'POST', keepalive: true, credentials: 'include',
+        headers: { 'Content-Type': 'application/json', 'X-Auth-Mode': 'cookie' },
+        body: JSON.stringify({ scope: 'local' }),
+      }).catch(() => undefined);
+    } catch { /* tarmoq yo'q — lokal tozalash baribir */ }
     tokens.clear();
   },
 };
