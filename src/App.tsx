@@ -11,6 +11,7 @@ import { DayActiveChart } from './components/DayActiveChart';
 import { RetentionGauge } from './components/RetentionGauge';
 import { ToolDetailView } from './components/ToolDetailView';
 import { UserAvatarIcon } from './components/UserAvatar';
+import { loadBrandLogo } from './lib/brandLogo';
 
 // Modals
 import { ExportModal } from './components/ExportModal';
@@ -297,6 +298,7 @@ function DashboardApp() {
   // 2026-12-13: telefon push — kirgach qurilmani biznesga bog'laymiz (Android ilova; brauzerda hech narsa qilmaydi)
   useEffect(() => {
     if (session === 'ready' && businessId) void registerPush(businessId);
+    loadBrandLogo(session === 'ready' ? businessId : null);   // logotip → avatar o'rnida (lib/brandLogo.ts)
   }, [session, businessId]);
 
   // 2026-12-13: push bosilganda ilova `/?open=<bo'lim>` bilan ochiladi — kerakli bo'limga o'tamiz
@@ -521,7 +523,7 @@ function DashboardApp() {
                 </div>
                 <button
                   onClick={() => setIsExportOpen(true)}
-                  className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-[12px] font-semibold flex items-center gap-1.5 shadow-sm transition-all"
+                  className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-[12px] font-semibold flex items-center gap-1.5 shadow-sm transition"
                 >
                   <Download className="w-3.5 h-3.5" strokeWidth={2.5} />
                   <span>{t.export}</span>
@@ -747,7 +749,7 @@ function DashboardApp() {
 
       {/* Vaqtinchalik uzilish (2026-11-21): foydalanuvchini chiqarmaymiz — qayta ulanamiz. */}
       {session === 'reconnect' && (
-        <div className="absolute inset-0 z-[60] flex flex-col items-center justify-center gap-5 bg-[#FAFAFC]/95 backdrop-blur-sm px-8 text-center">
+        <div className="absolute inset-0 z-[60] flex flex-col items-center justify-center gap-5 bg-[#FAFAFC] px-8 text-center">
           <div className="w-9 h-9 rounded-full border-[3px] border-slate-200 border-t-slate-500 animate-spin" />
           <div>
             <p className="text-[15px] font-semibold text-slate-800">

@@ -2,11 +2,14 @@ import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import './dark.css';
+import { initTheme } from './lib/theme';
 import { captureRefFromUrl } from './lib/referral';
 import { initPwa } from './lib/pwa';
 import { installUzDates } from './lib/uzDate';
 import { installClientErrorReporting } from './lib/clientErrors';
 
+initTheme();   // qorong'i rejim — render'dan oldin (2026-12-13)
 installClientErrorReporting();   // xatolar → Doctor (2026-12-05)
 installUzDates();     // o'zbekcha oy nomlari (Chrome/WebView'da uz-UZ yo'q — «M12» chiqardi), 2026-11-28
 

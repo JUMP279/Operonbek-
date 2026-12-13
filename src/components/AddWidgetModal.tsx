@@ -59,7 +59,7 @@ export const AddWidgetModal: React.FC<AddWidgetModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 select-none animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 sm:p-4 select-none animate-in fade-in duration-150">
       <div className="bg-white rounded-3xl w-full max-w-md p-5 shadow-2xl border border-slate-100 flex flex-col max-h-[88vh]">
         
         {/* Header */}
@@ -94,7 +94,7 @@ export const AddWidgetModal: React.FC<AddWidgetModalProps> = ({
               <div
                 key={w.id}
                 onClick={() => onToggleWidget(w.id)}
-                className={`p-3 rounded-2xl border flex items-center justify-between cursor-pointer transition-all ${
+                className={`p-3 rounded-2xl border flex items-center justify-between cursor-pointer transition ${
                   isAdded
                     ? 'border-blue-500 bg-blue-50/60 shadow-2xs'
                     : 'border-slate-200/80 hover:border-slate-300 hover:bg-slate-50/80'
@@ -119,7 +119,7 @@ export const AddWidgetModal: React.FC<AddWidgetModalProps> = ({
 
                 <div className="flex items-center gap-2 shrink-0 ml-2">
                   <div
-                    className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${
+                    className={`w-6 h-6 rounded-full flex items-center justify-center transition ${
                       isAdded ? 'bg-blue-600 text-white shadow-xs' : 'border border-slate-300 text-slate-400'
                     }`}
                   >
@@ -135,7 +135,7 @@ export const AddWidgetModal: React.FC<AddWidgetModalProps> = ({
         <div className="pt-2 border-t border-slate-100 flex items-center gap-2">
           <button
             onClick={onClose}
-            className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-98 text-white rounded-xl font-bold text-xs transition-all shadow-xs"
+            className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-98 text-white rounded-xl font-bold text-xs transition shadow-xs"
           >
             {t.done} ({activeWidgetIds.length} / {availableWidgets.length}{' '}
             {(language === 'uz' ? "faol" : language === 'ru' ? 'активно' : 'белсенді')})

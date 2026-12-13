@@ -572,7 +572,7 @@ export const AIVideoGeneratorView: React.FC<AIVideoGeneratorViewProps> = ({ onBa
   const showWizard = !profileDone || editing;
 
   const chip = (active: boolean) =>
-    `px-2.5 py-1.5 rounded-xl text-[11.5px] font-semibold border transition-all ${
+    `px-2.5 py-1.5 rounded-xl text-[11.5px] font-semibold border transition ${
       active ? 'bg-purple-600 text-white border-purple-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
     }`;
 

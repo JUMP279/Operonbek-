@@ -145,7 +145,7 @@ th{background:#f1f5f9}
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -172,7 +172,7 @@ th{background:#f1f5f9}
           <div className="grid grid-cols-3 gap-2">
             <button
               onClick={() => setFormat('csv')}
-              className={`p-2.5 rounded-xl border flex flex-col items-center gap-1.5 transition-all ${
+              className={`p-2.5 rounded-xl border flex flex-col items-center gap-1.5 transition ${
                 format === 'csv'
                   ? 'border-blue-600 bg-blue-50/50 text-blue-700 font-semibold ring-1 ring-blue-600'
                   : 'border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -184,7 +184,7 @@ th{background:#f1f5f9}
 
             <button
               onClick={() => setFormat('pdf')}
-              className={`p-2.5 rounded-xl border flex flex-col items-center gap-1.5 transition-all ${
+              className={`p-2.5 rounded-xl border flex flex-col items-center gap-1.5 transition ${
                 format === 'pdf'
                   ? 'border-blue-600 bg-blue-50/50 text-blue-700 font-semibold ring-1 ring-blue-600'
                   : 'border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -196,7 +196,7 @@ th{background:#f1f5f9}
 
             <button
               onClick={() => setFormat('json')}
-              className={`p-2.5 rounded-xl border flex flex-col items-center gap-1.5 transition-all ${
+              className={`p-2.5 rounded-xl border flex flex-col items-center gap-1.5 transition ${
                 format === 'json'
                   ? 'border-blue-600 bg-blue-50/50 text-blue-700 font-semibold ring-1 ring-blue-600'
                   : 'border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -214,7 +214,7 @@ th{background:#f1f5f9}
             id="btn-confirm-export"
             onClick={handleDownload}
             disabled={exporting}
-            className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium text-sm flex items-center justify-center gap-2 shadow-sm active:scale-98 transition-all"
+            className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium text-sm flex items-center justify-center gap-2 shadow-sm active:scale-98 transition"
           >
             {exporting ? (
               <span className="flex items-center gap-2">
@@ -231,7 +231,7 @@ th{background:#f1f5f9}
 
           <button
             onClick={handleCopy}
-            className="w-full py-2 px-4 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl font-medium text-xs flex items-center justify-center gap-2 transition-all"
+            className="w-full py-2 px-4 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl font-medium text-xs flex items-center justify-center gap-2 transition"
           >
             {copied ? (
               <span className="text-emerald-600 flex items-center gap-1.5 font-semibold">

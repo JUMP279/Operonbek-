@@ -577,7 +577,7 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ initialStep = 'login', onRea
           key={l}
           type="button"
           onClick={() => setLanguage(l)}
-          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
+          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
             language === l ? 'bg-blue-600 text-white' : 'text-slate-500 hover:text-slate-900'
           }`}
         >
@@ -607,7 +607,7 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ initialStep = 'login', onRea
     <button
       type="submit"
       disabled={busy}
-      className="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-60 active:scale-[0.98] transition-all"
+      className="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-60 active:scale-[0.98] transition"
     >
       {busy ? (
         Spinner
@@ -624,7 +624,7 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ initialStep = 'login', onRea
       type="button"
       disabled={busy || locked}
       onClick={() => google(purpose)}
-      className="w-full py-3 rounded-2xl bg-white hover:bg-slate-50 text-slate-900 font-bold text-sm border border-slate-200 flex items-center justify-center gap-2.5 disabled:opacity-60 active:scale-[0.98] transition-all"
+      className="w-full py-3 rounded-2xl bg-white hover:bg-slate-50 text-slate-900 font-bold text-sm border border-slate-200 flex items-center justify-center gap-2.5 disabled:opacity-60 active:scale-[0.98] transition"
     >
       <GoogleIcon /> {label}
     </button>
@@ -839,7 +839,7 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ initialStep = 'login', onRea
     const Card = ({ m, icon, title, desc }: { m: OnboardingMode; icon: React.ReactNode; title: string; desc: string }) => (
       <button
         onClick={() => chooseMode(m)}
-        className="w-full text-left p-5 rounded-2xl border-2 border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 bg-white transition-all active:scale-[0.98] group"
+        className="w-full text-left p-5 rounded-2xl border-2 border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 bg-white transition active:scale-[0.98] group"
       >
         <div className="flex items-start gap-4">
           <div className="w-12 h-12 shrink-0 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors">

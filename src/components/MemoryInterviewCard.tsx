@@ -127,7 +127,7 @@ export const MemoryInterviewCard: React.FC<{ businessId?: string | null; lang: L
           <span>{(isUz() ? "Savol" : ru ? 'Вопрос' : 'Сұрақ')} {i + 1} / {total}</span>
           <span>{(isUz() ? "Javob berildi" : ru ? 'Отвечено' : 'Жауап')}: {answeredCount}</span>
         </div>
-        <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div className="h-full rounded-full bg-purple-500 transition-all" style={{ width: `${((i + 1) / total) * 100}%` }} /></div>
+        <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div className="h-full rounded-full bg-purple-500 transition" style={{ width: `${((i + 1) / total) * 100}%` }} /></div>
       </div>
 
       <div className="rounded-xl bg-slate-50 p-3">

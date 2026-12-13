@@ -223,7 +223,7 @@ export const IdealCustomerCard: React.FC<{ businessId?: string }> = ({ businessI
             onClick={() => saveOffer({ ...offer, enabled: !offer.enabled })}
             className={`w-10 h-6 rounded-full transition relative ${offer.enabled ? 'bg-emerald-500' : 'bg-slate-300'}`}
           >
-            <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${offer.enabled ? 'left-[18px]' : 'left-0.5'}`} />
+            <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition ${offer.enabled ? 'left-[18px]' : 'left-0.5'}`} />
           </button>
         </div>
         <p className="text-[11.5px] text-slate-500 leading-snug">

@@ -32,10 +32,10 @@ export const ToolDemoModal: React.FC<ToolDemoModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
       {/* Mobile/Tablet Adaptive Container */}
       <div
-        className={`w-full bg-[#FAFBFD] shadow-2xl flex flex-col overflow-hidden transition-all duration-300 ${
+        className={`w-full bg-[#FAFBFD] shadow-2xl flex flex-col overflow-hidden transition duration-300 ${
           isFullscreen
             ? 'h-full sm:h-[96vh] sm:max-w-4xl sm:rounded-3xl border border-slate-200'
             : 'h-full sm:h-[820px] sm:max-w-[410px] sm:rounded-[44px] sm:border-[5px] sm:border-slate-800'

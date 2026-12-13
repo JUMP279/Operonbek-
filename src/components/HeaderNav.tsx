@@ -1,5 +1,6 @@
 import React from 'react';
 import { Bell, Globe } from 'lucide-react';
+import { useBrandLogo } from '../lib/brandLogo';
 import { UserAvatarIcon } from './UserAvatar';
 import { UserProfile, Language } from '../types';
 import { useLanguage } from '../context/LanguageContext';
@@ -54,7 +55,7 @@ export const LanguageSelectorPill: React.FC<{ compact?: boolean }> = ({ compact 
           <button
             key={l.code}
             onClick={() => setLanguage(l.code)}
-            className={`px-2.5 py-0.5 rounded-lg text-[10.5px] font-bold transition-all ${
+            className={`px-2.5 py-0.5 rounded-lg text-[10.5px] font-bold transition ${
               isActive
                 ? 'bg-blue-600 text-white shadow-2xs'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
@@ -79,6 +80,7 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
   userProfile
 }) => {
   const { t, language, setLanguage } = useLanguage();
+  const brandLogo = useBrandLogo();
   const avatarId = userProfile?.avatarId || 1;
 
   const nextLanguage = () => {
@@ -95,7 +97,7 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
         <button
           id="btn-lang-toggle"
           onClick={nextLanguage}
-          className="h-9 px-2 rounded-xl border border-slate-200/80 bg-white/90 flex items-center gap-1 text-slate-700 hover:bg-slate-50 active:scale-95 transition-all shadow-xs text-xs font-bold"
+          className="h-9 px-2 rounded-xl border border-slate-200/80 bg-white/90 flex items-center gap-1 text-slate-700 hover:bg-slate-50 active:scale-95 transition shadow-xs text-xs font-bold"
           title={language === 'uz' ? "Til: O'zbekcha (almashtirish uchun bosing)" : language === 'kk' ? "Тіл: Қазақша (Ауыстыру үшін басыңыз)" : "Язык: Русский (Нажмите для переключения)"}
         >
           <Globe className="w-3.5 h-3.5 text-blue-600" />
@@ -106,7 +108,7 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
         <button
           id="btn-notifications"
           onClick={onOpenNotifications}
-          className="relative w-9 h-9 rounded-xl border border-slate-200/80 bg-white/90 flex items-center justify-center text-slate-700 hover:bg-slate-50 active:scale-95 transition-all shadow-xs"
+          className="relative w-9 h-9 rounded-xl border border-slate-200/80 bg-white/90 flex items-center justify-center text-slate-700 hover:bg-slate-50 active:scale-95 transition shadow-xs"
           title={t.notificationsTitle}
         >
           <Bell className="w-4 h-4 text-slate-700" strokeWidth={2} />
@@ -119,7 +121,7 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
         <button
           id="btn-filter-settings"
           onClick={onOpenFilter}
-          className="w-9 h-9 rounded-xl border border-slate-200/80 bg-white/90 flex items-center justify-center text-slate-700 hover:bg-slate-50 active:scale-95 transition-all shadow-xs"
+          className="w-9 h-9 rounded-xl border border-slate-200/80 bg-white/90 flex items-center justify-center text-slate-700 hover:bg-slate-50 active:scale-95 transition shadow-xs"
           title={t.filterTitle}
         >
           <div className="flex flex-col gap-[3.5px] items-center justify-center">
@@ -137,10 +139,10 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
             else if (onOpenProfile) onOpenProfile();
             else if (onOpenAuth) onOpenAuth('login');
           }}
-          className="w-9 h-9 rounded-full overflow-hidden border-2 border-white ring-1 ring-slate-200/80 hover:ring-blue-400 active:scale-95 transition-all shrink-0 shadow-xs flex items-center justify-center cursor-pointer"
+          className="w-9 h-9 rounded-full overflow-hidden border-2 border-white ring-1 ring-slate-200/80 hover:ring-blue-400 active:scale-95 transition shrink-0 shadow-xs flex items-center justify-center cursor-pointer"
           title={userProfile ? userProfile.name : t.profileAccount}
         >
-          <UserAvatarIcon avatarId={avatarId} size={36} />
+          <UserAvatarIcon avatarId={avatarId} size={36} logoUrl={brandLogo} />
         </button>
       </div>
     </div>

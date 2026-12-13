@@ -1,0 +1,209 @@
+/* AVTOMATIK — scripts/gen_dark_css.py. Qo'lda tahrirlamang. */
+html.dark {
+  color-scheme: dark;
+  --color-slate-50: #12161d;
+  --color-slate-100: #1a1f28;
+  --color-slate-200: #262d39;
+  --color-slate-300: #3a4352;
+  --color-slate-400: #6b7686;
+  --color-slate-500: #8e99a8;
+  --color-slate-600: #aab4c2;
+  --color-slate-700: #c4ccd8;
+  --color-slate-800: #dde3ea;
+  --color-slate-900: #eef2f6;
+  --color-slate-950: #f8fafc;
+  --color-gray-50: #12161d;
+  --color-gray-100: #1a1f28;
+  --color-gray-200: #262d39;
+  --color-gray-300: #3a4352;
+  --color-gray-400: #6b7686;
+  --color-gray-500: #8e99a8;
+  --color-gray-600: #aab4c2;
+  --color-gray-700: #c4ccd8;
+  --color-gray-800: #dde3ea;
+  --color-gray-900: #eef2f6;
+  --color-gray-950: #f8fafc;
+  --color-zinc-50: #12161d;
+  --color-zinc-100: #1a1f28;
+  --color-zinc-200: #262d39;
+  --color-zinc-300: #3a4352;
+  --color-zinc-400: #6b7686;
+  --color-zinc-500: #8e99a8;
+  --color-zinc-600: #aab4c2;
+  --color-zinc-700: #c4ccd8;
+  --color-zinc-800: #dde3ea;
+  --color-zinc-900: #eef2f6;
+  --color-zinc-950: #f8fafc;
+  --color-neutral-50: #12161d;
+  --color-neutral-100: #1a1f28;
+  --color-neutral-200: #262d39;
+  --color-neutral-300: #3a4352;
+  --color-neutral-400: #6b7686;
+  --color-neutral-500: #8e99a8;
+  --color-neutral-600: #aab4c2;
+  --color-neutral-700: #c4ccd8;
+  --color-neutral-800: #dde3ea;
+  --color-neutral-900: #eef2f6;
+  --color-neutral-950: #f8fafc;
+  --color-stone-50: #12161d;
+  --color-stone-100: #1a1f28;
+  --color-stone-200: #262d39;
+  --color-stone-300: #3a4352;
+  --color-stone-400: #6b7686;
+  --color-stone-500: #8e99a8;
+  --color-stone-600: #aab4c2;
+  --color-stone-700: #c4ccd8;
+  --color-stone-800: #dde3ea;
+  --color-stone-900: #eef2f6;
+  --color-stone-950: #f8fafc;
+  --color-blue-50: color-mix(in oklab, #3b82f6 12%, #0e1116);
+  --color-blue-100: color-mix(in oklab, #3b82f6 20%, #0e1116);
+  --color-blue-200: color-mix(in oklab, #3b82f6 32%, #0e1116);
+  --color-blue-700: #60a5fa;
+  --color-blue-800: #93c5fd;
+  --color-blue-900: #bfdbfe;
+  --color-blue-950: #dbeafe;
+  --color-purple-50: color-mix(in oklab, #a855f7 12%, #0e1116);
+  --color-purple-100: color-mix(in oklab, #a855f7 20%, #0e1116);
+  --color-purple-200: color-mix(in oklab, #a855f7 32%, #0e1116);
+  --color-purple-700: #c084fc;
+  --color-purple-800: #d8b4fe;
+  --color-purple-900: #e9d5ff;
+  --color-purple-950: #f3e8ff;
+  --color-rose-50: color-mix(in oklab, #f43f5e 12%, #0e1116);
+  --color-rose-100: color-mix(in oklab, #f43f5e 20%, #0e1116);
+  --color-rose-200: color-mix(in oklab, #f43f5e 32%, #0e1116);
+  --color-rose-700: #fb7185;
+  --color-rose-800: #fda4af;
+  --color-rose-900: #fecdd3;
+  --color-rose-950: #ffe4e6;
+  --color-emerald-50: color-mix(in oklab, #10b981 12%, #0e1116);
+  --color-emerald-100: color-mix(in oklab, #10b981 20%, #0e1116);
+  --color-emerald-200: color-mix(in oklab, #10b981 32%, #0e1116);
+  --color-emerald-700: #34d399;
+  --color-emerald-800: #6ee7b7;
+  --color-emerald-900: #a7f3d0;
+  --color-emerald-950: #d1fae5;
+  --color-amber-50: color-mix(in oklab, #f59e0b 12%, #0e1116);
+  --color-amber-100: color-mix(in oklab, #f59e0b 20%, #0e1116);
+  --color-amber-200: color-mix(in oklab, #f59e0b 32%, #0e1116);
+  --color-amber-700: #fbbf24;
+  --color-amber-800: #fcd34d;
+  --color-amber-900: #fde68a;
+  --color-amber-950: #fef3c7;
+  --color-sky-50: color-mix(in oklab, #0ea5e9 12%, #0e1116);
+  --color-sky-100: color-mix(in oklab, #0ea5e9 20%, #0e1116);
+  --color-sky-200: color-mix(in oklab, #0ea5e9 32%, #0e1116);
+  --color-sky-700: #38bdf8;
+  --color-sky-800: #7dd3fc;
+  --color-sky-900: #bae6fd;
+  --color-sky-950: #e0f2fe;
+  --color-violet-50: color-mix(in oklab, #8b5cf6 12%, #0e1116);
+  --color-violet-100: color-mix(in oklab, #8b5cf6 20%, #0e1116);
+  --color-violet-200: color-mix(in oklab, #8b5cf6 32%, #0e1116);
+  --color-violet-700: #a78bfa;
+  --color-violet-800: #c4b5fd;
+  --color-violet-900: #ddd6fe;
+  --color-violet-950: #ede9fe;
+  --color-orange-50: color-mix(in oklab, #f97316 12%, #0e1116);
+  --color-orange-100: color-mix(in oklab, #f97316 20%, #0e1116);
+  --color-orange-200: color-mix(in oklab, #f97316 32%, #0e1116);
+  --color-orange-700: #fb923c;
+  --color-orange-800: #fdba74;
+  --color-orange-900: #fed7aa;
+  --color-orange-950: #ffedd5;
+  --color-indigo-50: color-mix(in oklab, #6366f1 12%, #0e1116);
+  --color-indigo-100: color-mix(in oklab, #6366f1 20%, #0e1116);
+  --color-indigo-200: color-mix(in oklab, #6366f1 32%, #0e1116);
+  --color-indigo-700: #818cf8;
+  --color-indigo-800: #a5b4fc;
+  --color-indigo-900: #c7d2fe;
+  --color-indigo-950: #e0e7ff;
+  --color-pink-50: color-mix(in oklab, #ec4899 12%, #0e1116);
+  --color-pink-100: color-mix(in oklab, #ec4899 20%, #0e1116);
+  --color-pink-200: color-mix(in oklab, #ec4899 32%, #0e1116);
+  --color-pink-700: #f472b6;
+  --color-pink-800: #f9a8d4;
+  --color-pink-900: #fbcfe8;
+  --color-pink-950: #fce7f3;
+  --color-cyan-50: color-mix(in oklab, #06b6d4 12%, #0e1116);
+  --color-cyan-100: color-mix(in oklab, #06b6d4 20%, #0e1116);
+  --color-cyan-200: color-mix(in oklab, #06b6d4 32%, #0e1116);
+  --color-cyan-700: #22d3ee;
+  --color-cyan-800: #67e8f9;
+  --color-cyan-900: #a5f3fc;
+  --color-cyan-950: #cffafe;
+  --color-green-50: color-mix(in oklab, #22c55e 12%, #0e1116);
+  --color-green-100: color-mix(in oklab, #22c55e 20%, #0e1116);
+  --color-green-200: color-mix(in oklab, #22c55e 32%, #0e1116);
+  --color-green-700: #4ade80;
+  --color-green-800: #86efac;
+  --color-green-900: #bbf7d0;
+  --color-green-950: #dcfce7;
+  --color-red-50: color-mix(in oklab, #ef4444 12%, #0e1116);
+  --color-red-100: color-mix(in oklab, #ef4444 20%, #0e1116);
+  --color-red-200: color-mix(in oklab, #ef4444 32%, #0e1116);
+  --color-red-700: #f87171;
+  --color-red-800: #fca5a5;
+  --color-red-900: #fecaca;
+  --color-red-950: #fee2e2;
+  --color-teal-50: color-mix(in oklab, #14b8a6 12%, #0e1116);
+  --color-teal-100: color-mix(in oklab, #14b8a6 20%, #0e1116);
+  --color-teal-200: color-mix(in oklab, #14b8a6 32%, #0e1116);
+  --color-teal-700: #2dd4bf;
+  --color-teal-800: #5eead4;
+  --color-teal-900: #99f6e4;
+  --color-teal-950: #ccfbf1;
+  --color-fuchsia-50: color-mix(in oklab, #d946ef 12%, #0e1116);
+  --color-fuchsia-100: color-mix(in oklab, #d946ef 20%, #0e1116);
+  --color-fuchsia-200: color-mix(in oklab, #d946ef 32%, #0e1116);
+  --color-fuchsia-700: #e879f9;
+  --color-fuchsia-800: #f0abfc;
+  --color-fuchsia-900: #f5d0fe;
+  --color-fuchsia-950: #fae8ff;
+  --color-yellow-50: color-mix(in oklab, #eab308 12%, #0e1116);
+  --color-yellow-100: color-mix(in oklab, #eab308 20%, #0e1116);
+  --color-yellow-200: color-mix(in oklab, #eab308 32%, #0e1116);
+  --color-yellow-700: #facc15;
+  --color-yellow-800: #fde047;
+  --color-yellow-900: #fef08a;
+  --color-yellow-950: #fef9c3;
+  --color-lime-50: color-mix(in oklab, #84cc16 12%, #0e1116);
+  --color-lime-100: color-mix(in oklab, #84cc16 20%, #0e1116);
+  --color-lime-200: color-mix(in oklab, #84cc16 32%, #0e1116);
+  --color-lime-700: #a3e635;
+  --color-lime-800: #bef264;
+  --color-lime-900: #d9f99d;
+  --color-lime-950: #ecfccb;
+}
+html.dark body { background-color: #0e1116; color: #eef2f6; }
+html.dark input, html.dark textarea, html.dark select { color-scheme: dark; }
+html.dark ::placeholder { color: #6b7686; }
+html.dark .bg-white { background-color: rgb(22 26 34 / 1); }
+html.dark .bg-white\/10 { background-color: rgb(22 26 34 / 0.1); }
+html.dark .bg-white\/15 { background-color: rgb(22 26 34 / 0.15); }
+html.dark .bg-white\/20 { background-color: rgb(22 26 34 / 0.2); }
+html.dark .bg-white\/25 { background-color: rgb(22 26 34 / 0.25); }
+html.dark .bg-white\/70 { background-color: rgb(22 26 34 / 0.7); }
+html.dark .bg-white\/80 { background-color: rgb(22 26 34 / 0.8); }
+html.dark .bg-white\/90 { background-color: rgb(22 26 34 / 0.9); }
+html.dark .border-white { border-color: rgb(58 67 82 / 1); }
+html.dark .border-white\/20 { border-color: rgb(58 67 82 / 0.2); }
+html.dark .border-white\/25 { border-color: rgb(58 67 82 / 0.25); }
+html.dark .focus\:bg-white:focus { background-color: rgb(22 26 34 / 1); }
+html.dark .from-white { --tw-gradient-from: rgb(22 26 34 / 1); }
+html.dark .hover\:bg-white:hover { background-color: rgb(22 26 34 / 1); }
+html.dark .hover\:bg-white\/20:hover { background-color: rgb(22 26 34 / 0.2); }
+html.dark .hover\:bg-white\/60:hover { background-color: rgb(22 26 34 / 0.6); }
+html.dark .ring-white { --tw-ring-color: rgb(22 26 34 / 1); }
+html.dark .ring-white\/30 { --tw-ring-color: rgb(22 26 34 / 0.3); }
+html.dark .bg-slate-800 { background-color: rgb(46 55 70 / 1); }
+html.dark .bg-slate-900 { background-color: rgb(46 55 70 / 1); }
+html.dark .bg-slate-900\/40 { background-color: rgb(46 55 70 / 0.4); }
+html.dark .bg-slate-900\/50 { background-color: rgb(46 55 70 / 0.5); }
+html.dark .bg-slate-900\/60 { background-color: rgb(46 55 70 / 0.6); }
+html.dark .bg-slate-900\/70 { background-color: rgb(46 55 70 / 0.7); }
+html.dark .hover\:bg-slate-800:hover { background-color: rgb(46 55 70 / 1); }
+html.dark .bg-\[\#FAFBFD\] { background-color: #0e1116; }
+html.dark .bg-\[\#FAFAFC\] { background-color: #0e1116; }
+html.dark .bg-\[\#E9ECF2\] { background-color: #0e1116; }

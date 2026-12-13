@@ -281,7 +281,7 @@ export const CustomerResponseView: React.FC<CustomerResponseViewProps> = ({ onBa
         {open && (
           <button onClick={() => toggleAi(open)} className="mt-2 flex items-center gap-2 text-[11.5px] font-bold">
             <span className={`w-9 h-5 rounded-full relative transition-colors ${(open.ai_enabled ?? true) ? 'bg-purple-600' : 'bg-slate-300'}`}>
-              <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-all ${(open.ai_enabled ?? true) ? 'left-4' : 'left-0.5'}`} />
+              <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition ${(open.ai_enabled ?? true) ? 'left-4' : 'left-0.5'}`} />
             </span>
             {(open.ai_enabled ?? true) ? L.aiOn : L.aiOff}
             <span className="text-[10.5px] font-normal text-slate-400">{L.aiHint}</span>

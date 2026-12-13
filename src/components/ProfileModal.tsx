@@ -88,7 +88,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200">
       <div className="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl border border-slate-100 relative overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -172,7 +172,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                       key={av.id}
                       type="button"
                       onClick={() => setEditAvatar(av.id)}
-                      className={`p-0.5 rounded-full transition-all shrink-0 ${
+                      className={`p-0.5 rounded-full transition shrink-0 ${
                         editAvatar === av.id ? 'ring-2 ring-blue-600 scale-105' : 'opacity-60 hover:opacity-100'
                       }`}
                     >
@@ -221,7 +221,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 onClose();
                 onOpenOnboarding();
               }}
-              className="w-full p-2.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between hover:shadow-md transition-all"
+              className="w-full p-2.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between hover:shadow-md transition"
             >
               <div className="flex items-center gap-2 text-left">
                 <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
@@ -249,7 +249,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 <button
                   key={opt.code}
                   onClick={() => setLanguage(opt.code)}
-                  className={`py-2 px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                  className={`py-2 px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${
                     language === opt.code
                       ? 'bg-blue-600 text-white shadow-xs'
                       : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200/80'
@@ -274,7 +274,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 // This button is labelled "Register", so it must open the register tab.
                 if (onOpenAuth) onOpenAuth('register');
               }}
-              className="text-[11px] font-extrabold bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-xl shadow-xs transition-all active:scale-95 cursor-pointer"
+              className="text-[11px] font-extrabold bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-xl shadow-xs transition active:scale-95 cursor-pointer"
             >
               {(language === 'uz' ? "Ro'yxatdan o'tish" : language === 'ru' ? 'Регистрация' : 'Тіркелу')}
             </button>
@@ -289,7 +289,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 onLogout();
                 onClose();
               }}
-              className="flex-1 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all"
+              className="flex-1 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition"
             >
               <LogOut className="w-3.5 h-3.5" />
               {t.logout}
@@ -298,7 +298,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
           <button
             onClick={onClose}
-            className="flex-1 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold transition-all"
+            className="flex-1 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold transition"
           >
             {t.done}
           </button>

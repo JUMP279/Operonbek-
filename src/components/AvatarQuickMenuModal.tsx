@@ -10,9 +10,12 @@ import {
   LogOut,
   X,
   Sparkles,
-  Store
+  Store,
+  Moon, Sun, Smartphone,
 } from 'lucide-react';
 import { UserProfile, Language } from '../types';
+import { useBrandLogo } from '../lib/brandLogo';
+import { useThemePref, type ThemePref } from '../lib/theme';
 import { UserAvatarIcon } from './UserAvatar';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -34,6 +37,8 @@ export const AvatarQuickMenuModal: React.FC<AvatarQuickMenuModalProps> = ({
   onLogout
 }) => {
   const { t, language, setLanguage } = useLanguage();
+  const brandLogo = useBrandLogo();
+  const [themePref, setTheme] = useThemePref();
   const [copied, setCopied] = useState(false);
 
   if (!isOpen) return null;
@@ -59,7 +64,7 @@ export const AvatarQuickMenuModal: React.FC<AvatarQuickMenuModalProps> = ({
   return (
     <div
       id="avatar-quick-menu-backdrop"
-      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 select-none animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 sm:p-4 select-none animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
@@ -81,7 +86,7 @@ export const AvatarQuickMenuModal: React.FC<AvatarQuickMenuModalProps> = ({
           {/* User Profile Card */}
           <div className="flex items-center gap-3.5">
             <div className="relative ring-4 ring-white/30 rounded-full">
-              <UserAvatarIcon avatarId={userProfile?.avatarId || 1} size={54} showBadge />
+              <UserAvatarIcon avatarId={userProfile?.avatarId || 1} size={54} showBadge logoUrl={brandLogo} />
             </div>
 
             <div className="min-w-0 flex-1">
@@ -100,7 +105,7 @@ export const AvatarQuickMenuModal: React.FC<AvatarQuickMenuModalProps> = ({
               {/* ID Badge with copy */}
               <div className="flex items-center gap-1.5 mt-1.5">
                 <span className="text-[10px] uppercase font-bold text-blue-200">ID:</span>
-                <span className="text-[10.5px] font-mono font-black bg-white/20 px-2 py-0.5 rounded-md backdrop-blur-xs">
+                <span className="text-[10.5px] font-mono font-black bg-white/20 px-2 py-0.5 rounded-md">
                   {currentId}
                 </span>
                 <button
@@ -146,7 +151,7 @@ export const AvatarQuickMenuModal: React.FC<AvatarQuickMenuModalProps> = ({
                     key={opt.code}
                     id={`btn-lang-${opt.code}`}
                     onClick={() => setLanguage(opt.code)}
-                    className={`p-3 rounded-2xl flex flex-col items-center justify-center gap-1.5 border text-center transition-all cursor-pointer ${
+                    className={`p-3 rounded-2xl flex flex-col items-center justify-center gap-1.5 border text-center transition cursor-pointer ${
                       isSelected
                         ? 'bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-500/25 ring-2 ring-blue-500/20'
                         : 'bg-slate-50 hover:bg-slate-100/80 text-slate-700 border-slate-200/80'
@@ -162,6 +167,31 @@ export const AvatarQuickMenuModal: React.FC<AvatarQuickMenuModalProps> = ({
                   </button>
                 );
               })}
+            </div>
+          </div>
+
+          {/* MAVZU: yorug' / qorong'i / tizim (2026-12-13) */}
+          <div className="space-y-2 pt-1 border-t border-slate-100">
+            <div className="flex items-center gap-1.5 pt-2">
+              <div className="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+                {themePref === 'dark' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+              </div>
+              <span className="text-xs font-black text-slate-900 tracking-tight">
+                {language === 'uz' ? "Ko'rinish" : language === 'ru' ? 'Оформление' : 'Көрініс'}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-2" role="radiogroup">
+              {([
+                ['light', Sun, language === 'uz' ? "Yorug'" : language === 'ru' ? 'Светлая' : 'Жарық'],
+                ['dark', Moon, language === 'uz' ? "Qorong'i" : language === 'ru' ? 'Тёмная' : 'Қараңғы'],
+                ['system', Smartphone, language === 'uz' ? 'Telefondagidek' : language === 'ru' ? 'Как в телефоне' : 'Телефондағыдай'],
+              ] as [ThemePref, React.ElementType, string][]).map(([id, Icon, label]) => (
+                <button key={id} id={`btn-theme-${id}`} role="radio" aria-checked={themePref === id} onClick={() => setTheme(id)}
+                  className={`py-2.5 px-1 rounded-2xl flex flex-col items-center gap-1 border text-[11px] font-extrabold transition-colors ${
+                    themePref === id ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-50 text-slate-700 border-slate-200/80'}`}>
+                  <Icon className="w-4 h-4" />{label}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -184,7 +214,7 @@ export const AvatarQuickMenuModal: React.FC<AvatarQuickMenuModalProps> = ({
                   onClose();
                   if (onOpenAuth) onOpenAuth('register');
                 }}
-                className="w-full p-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white flex items-center justify-between shadow-xs transition-all active:scale-98 cursor-pointer"
+                className="w-full p-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white flex items-center justify-between shadow-xs transition active:scale-98 cursor-pointer"
               >
                 <div className="flex items-center gap-2.5 text-left">
                   <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
@@ -207,7 +237,7 @@ export const AvatarQuickMenuModal: React.FC<AvatarQuickMenuModalProps> = ({
                   onClose();
                   if (onOpenAuth) onOpenAuth('login');
                 }}
-                className="w-full p-2.5 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/90 flex items-center justify-between transition-all active:scale-98 cursor-pointer"
+                className="w-full p-2.5 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/90 flex items-center justify-between transition active:scale-98 cursor-pointer"
               >
                 <div className="flex items-center gap-2.5 text-left">
                   <div className="w-7 h-7 rounded-xl bg-white border border-slate-200 text-slate-600 flex items-center justify-center shrink-0">
@@ -231,7 +261,7 @@ export const AvatarQuickMenuModal: React.FC<AvatarQuickMenuModalProps> = ({
                   onClose();
                   onOpenProfileSettings();
                 }}
-                className="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
+                className="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition"
               >
                 <Settings className="w-3.5 h-3.5 text-slate-500" />
                 <span>{t.settingsTitle || 'Sozlamalar'}</span>
@@ -244,7 +274,7 @@ export const AvatarQuickMenuModal: React.FC<AvatarQuickMenuModalProps> = ({
                   onClose();
                   onLogout();
                 }}
-                className="py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
+                className="py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold flex items-center justify-center gap-1.5 transition"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>{t.logout || ((language === 'uz' ? "Chiqish" : language === 'ru' ? 'Выйти' : 'Шығу'))}</span>

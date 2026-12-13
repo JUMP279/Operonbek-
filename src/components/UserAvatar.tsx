@@ -79,9 +79,19 @@ export const UserAvatarIcon: React.FC<{
   size?: number;
   className?: string;
   showBadge?: boolean;
-}> = ({ avatarId, size = 40, className = '', showBadge = false }) => {
+  /** Biznes logotipi berilsa — odamcha o'rniga logotip (2026-12-13) */
+  logoUrl?: string | null;
+}> = ({ avatarId, size = 40, className = '', showBadge = false, logoUrl }) => {
   const av = AVATAR_LIST.find((a) => a.id === avatarId) || AVATAR_LIST[0];
   const isGirl = av.gender === 'female';
+  if (logoUrl) {
+    return (
+      <div style={{ width: size, height: size }}
+        className={`relative rounded-full overflow-hidden shrink-0 border-2 border-white shadow-2xs select-none bg-white ${className}`}>
+        <img src={logoUrl} alt="" draggable={false} className="w-full h-full object-contain p-[8%]" />
+      </div>
+    );
+  }
 
   return (
     <div

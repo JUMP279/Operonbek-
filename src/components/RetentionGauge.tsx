@@ -62,7 +62,7 @@ export const RetentionGauge: React.FC<RetentionGaugeProps> = ({
   return (
     <div
       id="card-repeat-customer-rate"
-      className="bg-white rounded-2xl p-4 border border-slate-100/90 shadow-xs hover:shadow-md transition-all flex flex-col items-center"
+      className="bg-white rounded-2xl p-4 border border-slate-100/90 shadow-xs hover:shadow-md transition flex flex-col items-center"
     >
       {/* Title */}
       <div className="w-full flex items-center justify-between mb-1">
@@ -82,7 +82,7 @@ export const RetentionGauge: React.FC<RetentionGaugeProps> = ({
               stroke={tItem.isActive ? '#10B981' : '#E2E8F0'}
               strokeWidth="3.2"
               strokeLinecap="round"
-              className="transition-all duration-300"
+              className="transition duration-300"
             />
           ))}
         </svg>
@@ -103,7 +103,7 @@ export const RetentionGauge: React.FC<RetentionGaugeProps> = ({
         <button
           id="btn-show-retention-details"
           onClick={onShowDetails}
-          className="px-4 py-1.5 rounded-full border border-slate-200/90 text-[11.5px] font-medium text-slate-700 hover:bg-slate-50 active:scale-95 transition-all shadow-2xs"
+          className="px-4 py-1.5 rounded-full border border-slate-200/90 text-[11.5px] font-medium text-slate-700 hover:bg-slate-50 active:scale-95 transition shadow-2xs"
         >
           {t.retentionDetails}
         </button>

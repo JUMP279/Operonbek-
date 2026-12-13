@@ -40,7 +40,7 @@ export const CustomerBreakdown: React.FC<CustomerBreakdownProps> = ({
   return (
     <div
       id="card-customers"
-      className="bg-white rounded-2xl p-4 border border-slate-100/90 shadow-xs hover:shadow-md transition-all"
+      className="bg-white rounded-2xl p-4 border border-slate-100/90 shadow-xs hover:shadow-md transition"
     >
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
@@ -91,7 +91,7 @@ export const CustomerBreakdown: React.FC<CustomerBreakdownProps> = ({
             {/* Progress Bar */}
             <div className="w-[calc(100%-2rem)] h-1.5 bg-slate-100 rounded-full overflow-hidden ml-8">
               <div
-                className="h-full rounded-full transition-all duration-500"
+                className="h-full rounded-full transition duration-500"
                 style={{
                   width: `${Math.min(100, Math.max(8, seg.percentage))}%`,
                   backgroundColor: seg.color

@@ -70,7 +70,7 @@ export const DayActiveChart: React.FC<DayActiveChartProps> = ({ data, detail, cu
                     {isSelected && (
                       <span className="absolute -top-6 text-[11px] font-bold text-slate-800 leading-none">{item.displayCount}</span>
                     )}
-                    <div className={`w-4.5 rounded-full transition-all duration-300 ${
+                    <div className={`w-4.5 rounded-full transition duration-300 ${
                       isSelected ? 'bg-blue-600 ring-2 ring-blue-100' : item.isPeak ? 'bg-blue-200' : 'bg-slate-100 group-hover:bg-slate-200'}`}
                       style={{ height: `${heightPercent}%` }} />
                     <span className={`text-[11px] mt-2 font-medium ${isSelected ? 'text-blue-600 font-bold' : 'text-slate-400'}`}>

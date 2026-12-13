@@ -33,7 +33,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({ activeTab, onChangeT
               key={id}
               id={`tab-${id}`}
               onClick={() => onChangeTab(id)}
-              className="relative flex flex-col items-center justify-center gap-0.5 py-1.5 active:scale-95 transition-all"
+              className="relative flex flex-col items-center justify-center gap-0.5 py-1.5 active:scale-95 transition"
               title={label}
             >
               <Icon className={`w-[21px] h-[21px] transition-colors ${on ? 'text-blue-600' : 'text-slate-400'}`} strokeWidth={on ? 2.3 : 1.8} />

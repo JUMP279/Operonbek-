@@ -75,7 +75,7 @@ export function ExpiredScreen({ usage, lang, onChoosePlan, onSupport, onLogout }
 
         <button
           onClick={onChoosePlan}
-          className="mt-4 w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-[14px] font-bold flex items-center justify-center gap-2 transition-all"
+          className="mt-4 w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-[14px] font-bold flex items-center justify-center gap-2 transition"
         >
           <CreditCard className="w-4 h-4" /> {app
             ? (isUz() ? "Tarif holati" : ru ? 'Статус тарифа' : 'Тариф күйі')

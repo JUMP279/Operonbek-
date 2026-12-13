@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ImagePlus, Loader2, Trash2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { api } from '../lib/api';
+import { setBrandLogo, useBrandLogo } from '../lib/brandLogo';
 
 // Profil: biznes logotipi. Yuklangan logotip har post rasmining burchagida chiqadi.
 const T = {
@@ -21,7 +22,10 @@ const T = {
   },
 };
 
-export const LogoCard: React.FC<{ businessId?: string }> = ({ businessId }) => {
+// 2026-12-13 (asoschi talabi): logotip yuklangach u odamcha-avatar o'rnida turadi; tepada katta karta yo'q.
+//   placement="top"   — faqat logotip YO'Q bo'lsa so'rov kartasi
+//   placement="inline" — logotip BOR bo'lsa ixcham boshqaruv qatori (Almashtirish / O'chirish), profil kartasi ostida
+export const LogoCard: React.FC<{ businessId?: string; placement?: 'top' | 'inline' }> = ({ businessId, placement = 'top' }) => {
   const { language } = useLanguage();
   const L = T[language];
   const [logo, setLogo] = useState<string | null>(null);
@@ -31,10 +35,13 @@ export const LogoCard: React.FC<{ businessId?: string }> = ({ businessId }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+  // Boshqa nusxa (tepadagi so'rov kartasi) yuklasa/o'chirsa — shu nusxa ham darhol yangilanadi
+  const shared = useBrandLogo();
+  useEffect(() => { if (loaded) setLogo(shared); }, [shared, loaded]);
 
   useEffect(() => {
     if (!businessId) return;
-    api.brand(businessId).then((b) => { setLogo(b.logo_url); setLoaded(true); }).catch(() => {});
+    api.brand(businessId).then((b) => { setLogo(b.logo_url); setBrandLogo(businessId, b.logo_url || null); setLoaded(true); }).catch(() => {});
   }, [businessId]);
 
   if (!businessId) return null;
@@ -46,7 +53,9 @@ export const LogoCard: React.FC<{ businessId?: string }> = ({ businessId }) => {
     setBusy(true);
     setError('');
     try {
-      setLogo((await api.uploadLogo(businessId, f)).logo_url);
+      const u = (await api.uploadLogo(businessId, f)).logo_url;
+      setLogo(u);
+      setBrandLogo(businessId, u || null);
     } catch {
       setError(L.error);
     } finally {
@@ -57,7 +66,9 @@ export const LogoCard: React.FC<{ businessId?: string }> = ({ businessId }) => {
   const remove = async () => {
     setBusy(true);
     try {
-      setLogo((await api.deleteLogo(businessId)).logo_url);
+      const u = (await api.deleteLogo(businessId)).logo_url;
+      setLogo(u);
+      setBrandLogo(businessId, u || null);
     } catch {
       setError(L.error);
     } finally {
@@ -66,6 +77,8 @@ export const LogoCard: React.FC<{ businessId?: string }> = ({ businessId }) => {
   };
 
   if (!loaded) return null;
+  if (placement === 'top' && logo) return null;        // logotip bor — u avatar o'rnida, boshqaruv pastda
+  if (placement === 'inline' && !logo) return null;
   if (!logo && later) return null;
   if (!logo) {
     return (
@@ -88,27 +101,14 @@ export const LogoCard: React.FC<{ businessId?: string }> = ({ businessId }) => {
   }
 
   return (
-    <div className="bg-white border border-slate-200/90 rounded-2xl p-3.5 flex items-center gap-3">
+    <div className="flex items-center gap-2.5 px-1 -mt-1">
       <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={onFile} />
-      <div className="w-14 h-14 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
-        {busy ? <Loader2 className="w-5 h-5 text-purple-600 animate-spin" />
-          : logo ? <img src={logo} alt="" className="w-full h-full object-contain" />
-          : <ImagePlus className="w-5 h-5 text-slate-400" />}
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-[13px] font-black">{L.title}</p>
-        <p className="text-[11px] text-slate-500">{error || L.hint}</p>
-        <div className="flex gap-3 mt-1">
-          <button onClick={() => fileRef.current?.click()} disabled={busy} className="text-[11.5px] font-bold text-purple-700">
-            {logo ? L.change : L.add}
-          </button>
-          {logo && (
-            <button onClick={remove} disabled={busy} className="text-[11.5px] font-bold text-rose-600 flex items-center gap-1">
-              <Trash2 className="w-3.5 h-3.5" />{L.remove}
-            </button>
-          )}
-        </div>
-      </div>
+      {busy && <Loader2 className="w-3.5 h-3.5 text-purple-600 animate-spin" />}
+      <span className="text-[11.5px] font-semibold text-slate-500">{error || L.title}</span>
+      <button onClick={() => fileRef.current?.click()} disabled={busy} className="text-[11.5px] font-bold text-purple-700">{L.change}</button>
+      <button onClick={remove} disabled={busy} className="text-[11.5px] font-bold text-rose-600 flex items-center gap-1">
+        <Trash2 className="w-3.5 h-3.5" />{L.remove}
+      </button>
     </div>
   );
 };

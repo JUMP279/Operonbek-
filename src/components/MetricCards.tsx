@@ -59,7 +59,7 @@ export const MetricCards: React.FC<MetricCardsProps> = ({ metrics, onSelectMetri
           key={metric.id}
           id={`metric-card-${metric.id}`}
           onClick={() => onSelectMetric?.(metric)}
-          className="bg-white rounded-2xl p-3.5 border border-slate-100/90 shadow-xs hover:shadow-md hover:border-blue-100 transition-all cursor-pointer flex flex-col justify-between"
+          className="bg-white rounded-2xl p-3.5 border border-slate-100/90 shadow-xs hover:shadow-md hover:border-blue-100 transition cursor-pointer flex flex-col justify-between"
         >
           {/* Header with Label and Icon */}
           <div className="flex items-center justify-between">

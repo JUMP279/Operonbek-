@@ -28,6 +28,7 @@ import {
   Handshake
 } from 'lucide-react';
 import { UserProfile, Language } from '../types';
+import { useBrandLogo } from '../lib/brandLogo';
 import { UserAvatarIcon } from './UserAvatar';
 import { useLanguage } from '../context/LanguageContext';
 import { InstagramConnectCard } from './InstagramConnectCard';
@@ -56,6 +57,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
   storeContext
 }) => {
   const { t, language, setLanguage } = useLanguage();
+  const brandLogo = useBrandLogo();
   const [copiedId, setCopiedId] = useState(false);
   const [internalActiveTool, setInternalActiveTool] = useState<string | null>(null);
   const [isAvatarMenuOpen, setIsAvatarMenuOpen] = useState(false);
@@ -309,7 +311,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       {/* Hero Profile Card */}
       <div
         onClick={onOpenProfile}
-        className="bg-gradient-to-br from-white via-slate-50/40 to-blue-50/30 rounded-2xl p-3.5 border border-slate-200/90 shadow-2xs hover:shadow-xs transition-all cursor-pointer group"
+        className="bg-gradient-to-br from-white via-slate-50/40 to-blue-50/30 rounded-2xl p-3.5 border border-slate-200/90 shadow-2xs hover:shadow-xs transition cursor-pointer group"
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3 min-w-0">
@@ -323,7 +325,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               className="relative cursor-pointer group/av shrink-0 active:scale-95 transition-transform"
               title={(language === 'uz' ? "Til va kirish sozlamalari (Bosing)" : language === 'ru' ? 'Язык и настройки входа (Нажмите)' : 'Тіл және кіру баптаулары (Басыңыз)')}
             >
-              <UserAvatarIcon avatarId={userProfile?.avatarId || 1} size={46} showBadge />
+              <UserAvatarIcon avatarId={userProfile?.avatarId || 1} size={46} showBadge logoUrl={brandLogo} />
               <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-blue-600 text-white rounded-full flex items-center justify-center ring-2 ring-white shadow-2xs group-hover/av:bg-blue-700">
                 <Globe className="w-3 h-3" />
               </div>
@@ -376,6 +378,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           </span>
         </div>
       </div>
+      {/* Logotip bor bo'lsa — u avatar o'rnida; bu yerda faqat Almashtirish / O'chirish (2026-12-13) */}
+      <LogoCard businessId={storeContext?.businessId} placement="inline" />
 
       {/* Instagram ulash (real) */}
       <InstagramConnectCard businessId={storeContext?.businessId} />
@@ -384,13 +388,13 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       {/* Subscription Plan Active Status Banner (Interactive) */}
       <div
         onClick={() => handleToolClick('subscription')}
-        className="bg-gradient-to-r from-[#8B5CF6] via-[#7C3AED] to-[#6D28D9] rounded-2xl p-3.5 text-white shadow-sm hover:shadow-md transition-all cursor-pointer relative overflow-hidden group active:scale-[0.99]"
+        className="bg-gradient-to-r from-[#8B5CF6] via-[#7C3AED] to-[#6D28D9] rounded-2xl p-3.5 text-white shadow-sm hover:shadow-md transition cursor-pointer relative overflow-hidden group active:scale-[0.99]"
       >
         <div className="absolute -right-4 -bottom-6 w-28 h-28 rounded-full bg-white/10 blur-md pointer-events-none" />
         
         <div className="flex items-center justify-between relative z-10">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center border border-white/25">
+            <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center border border-white/25">
               <Crown className="w-4 h-4 text-white fill-white/20" />
             </div>
             <div>
@@ -429,7 +433,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             <button
               key={tool.id}
               onClick={() => handleToolClick(tool.id)}
-              className={`p-2.5 rounded-2xl border ${tool.border} ${tool.bg} hover:bg-white text-left transition-all shadow-2xs hover:shadow-xs active:scale-98 flex flex-col justify-between group`}
+              className={`p-2.5 rounded-2xl border ${tool.border} ${tool.bg} hover:bg-white text-left transition shadow-2xs hover:shadow-xs active:scale-98 flex flex-col justify-between group`}
             >
               <div>
                 <div className="flex items-center justify-between mb-1.5">

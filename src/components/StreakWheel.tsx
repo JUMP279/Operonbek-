@@ -32,7 +32,7 @@ function Wheel({ values, rotation, spinning }: { values: number[]; rotation: num
       <div className="absolute left-1/2 -translate-x-1/2 -top-1 z-10 w-0 h-0"
         style={{ borderLeft: '11px solid transparent', borderRight: '11px solid transparent', borderTop: '20px solid #0f172a' }} />
       <svg viewBox="-110 -110 220 220" width={240} height={240}
-        style={{ transform: `rotate(${rotation}deg)`, transition: spinning ? 'transform 4.6s cubic-bezier(0.17, 0.67, 0.12, 1)' : 'none' }}>
+        style={{ willChange: 'transform', transform: `rotate(${rotation}deg)`, transition: spinning ? 'transform 4.6s cubic-bezier(0.17, 0.67, 0.12, 1)' : 'none' }}>
         <circle r={108} fill="#0f172a" />
         {values.map((v, i) => {
           const a0 = i * seg - Math.PI / 2;
@@ -105,7 +105,7 @@ export const StreakWheel: React.FC<{ lang: Lang; compact?: boolean }> = ({ lang,
               <span className="text-[13px] text-slate-600">{t('streak')}</span>
             </div>
             <div className="mt-1.5 h-2 rounded-full bg-amber-100 overflow-hidden">
-              <div className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all" style={{ width: `${pct}%` }} />
+              <div className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition" style={{ width: `${pct}%` }} />
             </div>
             <div className="mt-1 flex justify-between text-[11px] text-slate-500 tabular-nums">
               <span>{st.streak}/{st.goal}</span>

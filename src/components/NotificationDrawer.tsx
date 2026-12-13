@@ -21,7 +21,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2">
@@ -45,7 +45,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
           {notifications.map((item) => (
             <div
               key={item.id}
-              className={`p-3 rounded-2xl border transition-all ${
+              className={`p-3 rounded-2xl border transition ${
                 item.unread
                   ? 'bg-blue-50/40 border-blue-100'
                   : 'bg-white border-slate-100 opacity-80'

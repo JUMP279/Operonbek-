@@ -40,7 +40,7 @@ export function PlanCountdown({ usage, lang, onOpen }: { usage: PlanUsage; lang:
   return (
     <button
       onClick={onOpen}
-      className={`w-full p-3 rounded-2xl border flex items-center gap-3 text-left active:scale-[0.99] transition-all ${
+      className={`w-full p-3 rounded-2xl border flex items-center gap-3 text-left active:scale-[0.99] transition ${
         urgent ? 'bg-rose-50 border-rose-200' : trial ? 'bg-blue-50 border-blue-100' : 'bg-white border-slate-100'
       }`}
     >

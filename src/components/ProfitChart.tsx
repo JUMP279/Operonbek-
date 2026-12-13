@@ -64,7 +64,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({ data, total, change, c
     <div
       id="card-total-profit"
       onClick={onOpenDetails}
-      className="bg-white rounded-2xl p-4 border border-slate-100/90 shadow-xs hover:shadow-md transition-all cursor-pointer"
+      className="bg-white rounded-2xl p-4 border border-slate-100/90 shadow-xs hover:shadow-md transition cursor-pointer"
     >
       <div className="flex items-center justify-between mb-1">
         <span className="text-[13px] font-medium text-slate-500">{(isUz() ? "Daromad" : ru ? 'Выручка' : 'Түсім')}</span>

@@ -205,7 +205,7 @@ export const ToolDetailView: React.FC<ToolDetailViewProps> = ({
   return (
     <div className="flex-1 flex flex-col h-full bg-[#FAFBFD] overflow-hidden select-none">
       {/* Mobile Top App Bar with `< Orqaga` button */}
-      <div className="px-3.5 py-2.5 bg-white/95 backdrop-blur-md border-b border-slate-100 flex items-center justify-between shrink-0">
+      <div className="px-3.5 py-2.5 bg-white border-b border-slate-100 flex items-center justify-between shrink-0">
         <button
           onClick={onBack}
           className="flex items-center gap-1.5 px-2 py-1 rounded-xl text-slate-700 hover:text-blue-600 hover:bg-slate-100 transition-colors font-bold text-xs active:scale-95"
