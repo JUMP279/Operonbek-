@@ -695,7 +695,7 @@ export const api = {
   supportThread: (businessId: string) => request<SupportThread>(`/support/business/${encodeURIComponent(businessId)}`),
   supportUnread: (businessId: string) => request<{ unread: number }>(`/support/business/${encodeURIComponent(businessId)}/unread`),
   /** Akkauntni butunlay o'chirish (Google Play talabi). */
-  deleteAccount: () => request<{ deleted: boolean }>('/auth/account/delete', { method: 'POST', body: JSON.stringify({ confirm: 'DELETE' }) }),
+  deleteAccount: (password: string) => request<{ deleted: boolean }>('/auth/account/delete', { method: 'POST', body: JSON.stringify({ confirm: 'DELETE', password }) }),
   /** ИИ-контентга shikoyat (Google Play: generativ AI). */
   aiReport: (businessId: string, body: { kind: string; ref?: string; reason?: string; excerpt?: string }) =>
     request<{ id: string }>(`/support/business/${encodeURIComponent(businessId)}/ai-report`, { method: 'POST', body: JSON.stringify(body) }),
@@ -977,6 +977,18 @@ export const api = {
     request<{ ok: boolean }>(`/growth/${encodeURIComponent(businessId)}/done`, { method: 'POST', body: JSON.stringify({ item, done }) }),
 
   logout() {
+    // 2026-12-13 (xavfsizlik auditi F-25): sessiya SERVERDA ham bekor qilinadi — o'g'irlangan refresh token
+    // chiqishdan keyin ishlamaydi. Javobni kutmaymiz (keepalive: sahifa yopilsa ham so'rov ketadi).
+    const access = tokens.access;
+    if (access) {
+      try {
+        void fetch(`${API_BASE}/auth/logout`, {
+          method: 'POST', keepalive: true,
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${access}` },
+          body: JSON.stringify({ scope: 'local' }),
+        }).catch(() => undefined);
+      } catch { /* tarmoq yo'q — lokal tozalash baribir */ }
+    }
     tokens.clear();
   },
 };
