@@ -4,6 +4,7 @@ import { UserAvatarIcon, AVATAR_LIST } from './UserAvatar';
 import { UserProfile, Language } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { DeleteAccountSection } from './DeleteAccountSection';
+import { PushTestSection } from './PushTestSection';
 
 interface ProfileModalProps {
   isOpen: boolean;
@@ -14,6 +15,8 @@ interface ProfileModalProps {
   /** Xato bo'lsa — ko'rsatiladigan matn, muvaffaqiyatda null. */
   onUpdateProfile?: (updated: UserProfile) => Promise<string | null> | void;
   onLogout?: () => void;
+  /** Telefon push tekshiruvi uchun (2026-12-13) */
+  businessId?: string | null;
 }
 
 export const ProfileModal: React.FC<ProfileModalProps> = ({
@@ -23,7 +26,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   onOpenAuth,
   onOpenOnboarding,
   onUpdateProfile,
-  onLogout
+  onLogout,
+  businessId = null
 }) => {
   const { t, language, setLanguage } = useLanguage();
   const [isEditing, setIsEditing] = useState(false);
@@ -299,6 +303,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             {t.done}
           </button>
         </div>
+        {onLogout && <div className="mt-3"><PushTestSection lang={language as 'uz' | 'ru' | 'kk'} businessId={businessId} /></div>}
         {onLogout && (
           <DeleteAccountSection lang={language} onDeleted={() => { onLogout(); onClose(); }} />
         )}

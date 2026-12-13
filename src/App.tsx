@@ -91,6 +91,7 @@ import { CustomerSegment, ActiveTab, UserProfile } from './types';
 import { formatMoney, setBizCurrency } from './lib/format';
 import { StreakWheel } from './components/StreakWheel';
 import { startAnalytics, trackScreen } from './lib/analytics';
+import { registerPush, unregisterPush } from './lib/push';
 
 // Kirmagan holat uchun bo'sh profil (AuthFlow yopilmaguncha dashboard ko'rinmaydi).
 const GUEST_PROFILE: UserProfile = {
@@ -293,6 +294,29 @@ function DashboardApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, businessId, days, reloadKey]);
 
+  // 2026-12-13: telefon push — kirgach qurilmani biznesga bog'laymiz (Android ilova; brauzerda hech narsa qilmaydi)
+  useEffect(() => {
+    if (session === 'ready' && businessId) void registerPush(businessId);
+  }, [session, businessId]);
+
+  // 2026-12-13: push bosilganda ilova `/?open=<bo'lim>` bilan ochiladi — kerakli bo'limga o'tamiz
+  useEffect(() => {
+    if (session !== 'ready') return;
+    const q = new URLSearchParams(window.location.search);
+    const open = q.get('open');
+    if (!open || !/^[a-z-]{2,40}$/.test(open)) return;
+    q.delete('open');
+    const rest = q.toString();
+    history.replaceState(null, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash);
+    const tabs: ActiveTab[] = ['overview', 'video', 'analytics', 'marketplaces', 'products', 'profile'];
+    if ((tabs as string[]).includes(open)) {
+      setActivePhoneTool(null);
+      setActiveTab(open as ActiveTab);
+    } else {
+      setActivePhoneTool(open);
+    }
+  }, [session]);
+
   // Tarif holati — kirgach, va tarif/qo'llab-quvvatlash ekranidan qaytganda (to'lovdan keyin qulf darhol ochilsin)
   useEffect(() => {
     if (session !== 'ready' || !businessId || activePhoneTool) return;
@@ -402,8 +426,8 @@ function DashboardApp() {
 
   const handleLogout = () => {
     // Token va keshlangan profil tozalanadi — keyingi foydalanuvchi oldingisining
-    // do'konini ko'rmasin.
-    api.logout();
+    // do'konini ko'rmasin. 2026-12-13: avval telefon push tokeni akkauntdan uziladi (sessiya hali tirik).
+    void unregisterPush().finally(() => api.logout());
     try {
       localStorage.removeItem('operon_is_authenticated');
       localStorage.removeItem('operon_user_profile');
@@ -705,6 +729,7 @@ function DashboardApp() {
         onOpenOnboarding={() => setAuthStep('choose')}
         onUpdateProfile={handleUpdateProfile}
         onLogout={handleLogout}
+        businessId={businessId}
       />
 
       {/* Kirish → Ro'yxatdan o'tish → (Biznesni qo'shish | Biznes yaratish) → AI intervyu */}

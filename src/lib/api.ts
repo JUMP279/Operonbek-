@@ -1011,6 +1011,14 @@ export const api = {
   setGrowthDone: (businessId: string, item: string, done: boolean) =>
     request<{ ok: boolean }>(`/growth/${encodeURIComponent(businessId)}/done`, { method: 'POST', body: JSON.stringify({ item, done }) }),
 
+  // Telefon push (2026-12-13) — lib/push.ts
+  pushRegister: (businessId: string, token: string) =>
+    request<{ ok: boolean; devices: number }>('/push/register', { method: 'POST', body: JSON.stringify({ business_id: businessId, token, platform: 'android' }) }),
+  pushUnregister: (token: string) =>
+    request<{ ok: boolean }>('/push/unregister', { method: 'POST', body: JSON.stringify({ token }) }),
+  pushTest: (businessId: string, lang: 'uz' | 'ru' | 'kk') =>
+    request<{ sent: number; configured: boolean }>('/push/test', { method: 'POST', body: JSON.stringify({ business_id: businessId, lang }) }),
+
   logout() {
     // 2026-12-13: sessiya SERVERDA bekor qilinadi va HttpOnly cookie'lar o'chiriladi (keepalive — sahifa yopilsa ham)
     try {
