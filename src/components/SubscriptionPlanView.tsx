@@ -20,6 +20,39 @@ type PlanId = 'starter' | 'growth' | 'business';
 // Narx va funksiyalar backend bilan bir xil: services/billing.py (PLAN_PRICES_USD, PLAN_FEATURES), models/video.py
 const PRICES: Record<PlanId, string> = { starter: '20', growth: '49.90', business: '79.99' };
 
+// FindLead Studio tariflari (2026-12-14) — sayt src/lib/plans.ts bilan BIR XIL matn va bayroq. STUDIO_LIVE=false:
+// eski matnlar. true — faqat backend'da Studio yoqilgach (OPERON_CODE_VIDEO_STUDIO=1, brend qahramoni, trendlar).
+// Matnda texnologiya (kod/RunPod) aytilmaydi — "premium kinematik video".
+const STUDIO_LIVE = true;
+type L3 = 'uz' | 'ru' | 'kk';
+const STUDIO_FEATS: Record<L3, Record<PlanId, string[]>> = {
+  uz: {
+    starter: ["Oyiga 15 ta video va 15 ta post", "7 janrdagi studiya videolari: kino, multfilm, anime, retro va boshqalar", "Oyiga 3 ta premium kinematik video", "Instagram va Telegram, siz tanlagan 1 marketpleys", "AI-sotuvchi mijozlarga 24/7 javob beradi"],
+    growth: ["Har kuni: 1 ta video + 1 ta post", "Oyiga 8 ta premium kinematik video", "O'z brend qahramoningiz va u bilan multfilm-serial", "Har 2 haftada yangi trend formatlari", "Biznes va raqobatchilar tahlili, barcha 3 ta marketpleys"],
+    business: ["Har kuni: 3 ta video + 3 ta post — eng ko'p ko'riladigan soatlarda", "Oyiga 15 ta premium kinematik video", "O'z brend qahramoningiz, serial va trend formatlari", "Navbatsiz tayyorlash, barcha funksiyalar va 3 ta marketpleys", "Admin bilan to'g'ridan-to'g'ri aloqa va yangi funksiyalarga birinchi kirish"],
+  },
+  ru: {
+    starter: ['15 видео и 15 постов в месяц', 'Студийные видео в 7 жанрах: кино, мультфильм, аниме, ретро и другие', '3 премиальных кинематографичных видео в месяц', 'Instagram и Telegram, 1 маркетплейс на выбор', 'AI-продавец отвечает клиентам 24/7'],
+    growth: ['Каждый день: 1 видео + 1 пост', '8 премиальных кинематографичных видео в месяц', 'Свой бренд-персонаж и мультсериал с ним', 'Новые трендовые форматы каждые 2 недели', 'Анализ бизнеса и конкурентов, все 3 маркетплейса'],
+    business: ['Каждый день: 3 видео + 3 поста — в самые смотрибельные часы', '15 премиальных кинематографичных видео в месяц', 'Свой бренд-персонаж, сериал и трендовые форматы', 'Приоритетная подготовка, все функции и 3 маркетплейса', 'Прямая связь с админом и первый доступ к новым функциям'],
+  },
+  kk: {
+    starter: ['Айына 15 видео және 15 пост', '7 жанрдағы студиялық видео: кино, мультфильм, аниме, ретро және т.б.', 'Айына 3 премиум кинематографиялық видео', 'Instagram және Telegram, таңдауыңызша 1 маркетплейс', '24/7 AI-сатушы клиенттерге жауап береді'],
+    growth: ['Күн сайын: 1 видео + 1 пост', 'Айына 8 премиум кинематографиялық видео', 'Өз бренд-кейіпкеріңіз және онымен мультсериал', 'Әр 2 аптада жаңа трендтік форматтар', 'Бизнес пен бәсекелестер талдауы, барлық 3 маркетплейс'],
+    business: ['Күн сайын: 3 видео + 3 пост — ең көп қаралатын сағаттарда', 'Айына 15 премиум кинематографиялық видео', 'Өз бренд-кейіпкеріңіз, сериал және трендтік форматтар', 'Кезексіз дайындау, барлық мүмкіндік және 3 маркетплейс', 'Әкімшімен тікелей байланыс және жаңа мүмкіндіктерге алғашқы қолжетімділік'],
+  },
+};
+const STUDIO_TRIAL: Record<L3, string[]> = {
+  uz: ["Har kuni: 1 ta video + 1 ta post", "7 janrdagi studiya videolari — o'zbek, rus va qozoq ovozida", "Instagram va Telegram", "AI-sotuvchi mijozlarga 24/7 javob beradi", "Kartasiz va majburiyatlarsiz"],
+  ru: ['Каждый день: 1 видео + 1 пост', 'Студийные видео в 7 жанрах — с озвучкой на узбекском, русском и казахском', 'Instagram и Telegram', 'AI-продавец отвечает клиентам 24/7', 'Без карты и обязательств'],
+  kk: ['Күн сайын: 1 видео + 1 пост', '7 жанрдағы студиялық видео — өзбек, орыс және қазақ дауысымен', 'Instagram және Telegram', '24/7 AI-сатушы клиенттерге жауап береді', 'Картасыз, міндеттемесіз'],
+};
+const STUDIO_UPSELL: Record<L3, string> = {
+  uz: "💎 Pullik tariflarda videolaringizga premium kinematik kadrlar qo'shiladi — sifat sezilarli oshadi.",
+  ru: '💎 В платных тарифах в ваши видео добавляются премиальные кинематографичные кадры — качество заметно выше.',
+  kk: '💎 Ақылы тарифтерде видеоларыңызға премиум кинематографиялық кадрлар қосылады — сапа айтарлықтай артады.',
+};
+
 const T = {
   uz: {
     title: "Tarif", current: "Sizning tarifingiz", trial: "Sinov muddati", until: "gacha",
@@ -274,13 +307,14 @@ export const SubscriptionPlanView: React.FC<SubscriptionPlanViewProps> = ({ onBa
           <p className="text-[11px] text-slate-500">{(lang === 'uz' ? "FindLead'ni o'z biznesingizda sinab ko'ring" : lang === 'kk' ? 'FindLead-ды өз бизнесіңізде байқап көру' : 'Попробовать FindLead на своём бизнесе')}</p>
           <p className="text-[20px] font-black">$0 <span className="text-[12px] font-semibold text-slate-500">/ {(lang === 'uz' ? "14 kun" : lang === 'kk' ? '14 күн' : '14 дней')}</span></p>
           <ul className="space-y-1">
-            {((lang === 'uz' ? ["Har kuni: 1 ta video + 1 ta post", "Instagram va Telegram", "AI-sotuvchi mijozlarga 24/7 javob beradi", "Barcha funksiyalar, cheklovsiz", "Kartasiz va majburiyatlarsiz"] : lang === 'kk'
+            {(STUDIO_LIVE ? STUDIO_TRIAL[(lang as L3) in STUDIO_TRIAL ? (lang as L3) : 'ru'] : (lang === 'uz' ? ["Har kuni: 1 ta video + 1 ta post", "Instagram va Telegram", "AI-sotuvchi mijozlarga 24/7 javob beradi", "Barcha funksiyalar, cheklovsiz", "Kartasiz va majburiyatlarsiz"] : lang === 'kk'
               ? ['Күн сайын: 1 бейне + 1 пост', 'Instagram және Telegram', '24/7 AI-сатушы клиенттерге жауап береді', 'Барлық мүмкіндік, шектеусіз', 'Картасыз, міндеттемесіз']
               : ['Каждый день: 1 видео + 1 пост', 'Instagram и Telegram', 'AI-продавец отвечает клиентам 24/7', 'Все функции, без ограничений', 'Без карты и обязательств'])
             ).map((f) => (
               <li key={f} className="text-[12px] text-slate-600 flex gap-1.5"><Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />{f}</li>
             ))}
           </ul>
+          {STUDIO_LIVE && <p className="text-[11.5px] leading-snug rounded-xl bg-amber-50 text-amber-800 px-2.5 py-2">{STUDIO_UPSELL[(lang as L3) in STUDIO_UPSELL ? (lang as L3) : 'ru']}</p>}
           <p className="w-full h-10 rounded-xl text-[12.5px] font-bold flex items-center justify-center bg-emerald-50 text-emerald-700">
             {usage?.state === 'trial'
               ? ((lang === 'uz' ? `Faol · ${usage.days_left ?? '—'} kun qoldi` : lang === 'kk' ? `Белсенді · ${usage.days_left ?? '—'} күн қалды` : `Активен · осталось ${usage.days_left ?? '—'} дн.`))
@@ -301,7 +335,7 @@ export const SubscriptionPlanView: React.FC<SubscriptionPlanViewProps> = ({ onBa
               ? <p className="text-[20px] font-black">{playPrices[p] || '…'} <span className="text-[12px] font-semibold text-slate-500">/ {lang === 'uz' ? 'oy' : lang === 'kk' ? 'ай' : 'мес'}</span></p>
               : <p className="text-[20px] font-black">${PRICES[p]} <span className="text-[12px] font-semibold text-slate-500">{L.perMonth}</span></p>}
             <ul className="space-y-1">
-              {L.features(p).map((f) => (
+              {(STUDIO_LIVE ? STUDIO_FEATS[(lang as L3) in STUDIO_FEATS ? (lang as L3) : 'ru'][p] : L.features(p)).map((f) => (
                 <li key={f} className="text-[12px] text-slate-600 flex gap-1.5"><Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />{f}</li>
               ))}
             </ul>
